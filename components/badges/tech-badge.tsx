@@ -19,6 +19,10 @@ const getTechColor = (tech: string): string => {
     "Qwen": "#6366F1",
     "Vision-LLMs": "#8B5CF6",
     "RLHF methods": "#EC4899",
+    // No-code / low-code platforms
+    "KNIME Analytics": "#D4A20B",
+    "n8n": "#EA4B71",
+    "Dify": "#1C64F2",
     // Backend & Infrastructure
     "Node.js": "#339933",
     "Express": "#000000",

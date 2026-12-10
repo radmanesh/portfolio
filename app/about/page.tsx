@@ -36,6 +36,11 @@ export default function AboutPage() {
           semantic retrieval systems using LlamaIndex, LangChain, LangGraph, and Qwen, and automated benchmarking and evaluation frameworks.
         </p>
         <p className="text-base text-justify text-muted-foreground tracking-tight font-normal">
+          I also design and develop with no-code and low-code platforms such as <TechBadge tech="KNIME Analytics" />, <TechBadge tech="n8n" />,{" "}
+          <TechBadge tech="Dify" />, and others, building agentic workflows and combining them with machine learning capabilities. This lets me
+          prototype quickly and ship automation pipelines that pair visual orchestration with custom ML models and LLM agents.
+        </p>
+        <p className="text-base text-justify text-muted-foreground tracking-tight font-normal">
           I work with <TechBadge tech="React" />, <TechBadge tech="Next.js" />, <TechBadge tech="TypeScript" />, and <TechBadge tech="Tailwind" /> for frontend development,
           alongside <TechBadge tech="PyTorch" />, <TechBadge tech="TensorFlow" />, <TechBadge tech="LangChain" />, and various LLM frameworks for AI/ML work. Beyond code, I enjoy exploring
           agentic system design, multimodal reasoning, distributed ML pipelines, and building research tools that turn messy datasets into clean insights.

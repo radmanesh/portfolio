@@ -38,7 +38,7 @@ export function Headline() {
         <Link
           download
           target="_blank noreferrer"
-          href="/docs/radmanesh-resume.pdf"
+          href="/docs/Arman_Radmanesh_CV_2026_Nov.pdf"
         >
           Get my resume
         </Link>

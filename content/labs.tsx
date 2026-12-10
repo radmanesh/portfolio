@@ -4,6 +4,16 @@ import type { Experiment } from "portfolioManager";
 const LABS = [
   {
     id: "1",
+    slug: "wwf-solver",
+    title: "WWF Solver",
+    logo: <SpellCheck className="project-logo" />,
+    url: "https://scrabble.armanradmanesh.com",
+    githubUrl: "https://github.com/radmanesh/scrabble-bot",
+    description:
+      "Reads a Words With Friends screenshot, rebuilds the board and rack, and finds the highest-scoring legal moves.",
+  },
+  {
+    id: "2",
     slug: "prime-patterns",
     title: "Prime Patterns Explorer",
     logo: <Grid3X3 className="project-logo" />,
@@ -12,7 +22,7 @@ const LABS = [
       "Interactive Ulam spiral visualization with zoom, pan, and prime pattern coloring modes.",
   },
   {
-    id: "2",
+    id: "3",
     slug: "emotion-avatar",
     title: "Emotion-Reactive Avatar",
     logo: <Smile className="project-logo" />,
@@ -21,23 +31,13 @@ const LABS = [
       "AI-powered emotional avatar that reacts to your messages with facial expressions and speech.",
   },
   {
-    id: "3",
+    id: "4",
     slug: "conways-game-of-life",
     title: "Conway's Game of Life",
     logo: <Grid2X2 className="project-logo" />,
     mode: "page",
     description:
       "Interactive cellular automaton with design and simulation modes. Create patterns and watch them evolve.",
-  },
-  {
-    id: "4",
-    slug: "wwf-solver",
-    title: "WWF Solver",
-    logo: <SpellCheck className="project-logo" />,
-    url: "https://scrabble.armanradmanesh.com",
-    githubUrl: "https://github.com/radmanesh/scrabble-bot",
-    description:
-      "Reads a Words With Friends screenshot, rebuilds the board and rack, and finds the highest-scoring legal moves.",
   },
 ] satisfies Experiment[];
 

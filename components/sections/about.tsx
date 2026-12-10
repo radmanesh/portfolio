@@ -22,6 +22,10 @@ export function About() {
             My research includes A2A orchestration, vision-language pipelines, and semantic retrieval systems using
             LlamaIndex, LangChain, LangGraph, and Qwen.
           </p>
+          <p>
+            I also build with no-code and low-code platforms like KNIME Analytics, n8n, and Dify, creating agentic
+            workflows and combining them with machine learning capabilities.
+          </p>
         </div>
         <div className="flex justify-end">
           <AnimatedLink href="/about">Find out more</AnimatedLink>

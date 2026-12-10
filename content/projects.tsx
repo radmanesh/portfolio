@@ -21,12 +21,12 @@ const PROJECTS = [
   {
     id: "2",
     featured: true,
-    title: "ResponsiveGen",
-    url: "https://github.com/radmanesh/ResponsiveGen",
-    githubUrl: "https://github.com/radmanesh/ResponsiveGen",
+    title: "ResponsiveBench",
+    url: "https://github.com/ounlp/ResponsiveBench",
+    githubUrl: "https://github.com/ounlp/ResponsiveBench",
     logo: <Layout className="project-logo" />,
-    description: "A multimodal pipeline that transforms mobile, tablet, and desktop wireframe sketches into clean, responsive HTML/CSS. Features vision-enabled LLM interpretation, multi-breakpoint reasoning, and comprehensive evaluation suite.",
-    tags: ["Vision-LLM", "Responsive layout", "Multimodal evaluation"],
+    description: "A benchmark for evaluating LLM-generated responsive web pages. Provides a 200-sample dataset of desktop and mobile wireframe sketches paired with reference HTML, a generation pipeline for GPT, Claude, Gemini, and Qwen models, and a multi-dimensional evaluation suite covering automated responsiveness checks across mobile, tablet, and desktop viewports, layout similarity, LLM-as-a-Judge scoring, and accessibility, plus a leaderboard and human annotation pipeline.",
+    tags: ["Benchmark", "Vision-LLM", "Responsive layout", "Accessibility"],
   },
   {
     id: "3",
