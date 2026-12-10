@@ -1,4 +1,4 @@
-import { Grid3X3, Smile, Grid2X2 } from "lucide-react";
+import { Grid3X3, Smile, Grid2X2, SpellCheck } from "lucide-react";
 import type { Experiment } from "portfolioManager";
 
 const LABS = [
@@ -28,6 +28,16 @@ const LABS = [
     mode: "page",
     description:
       "Interactive cellular automaton with design and simulation modes. Create patterns and watch them evolve.",
+  },
+  {
+    id: "4",
+    slug: "wwf-solver",
+    title: "WWF Solver",
+    logo: <SpellCheck className="project-logo" />,
+    url: "https://scrabble.armanradmanesh.com",
+    githubUrl: "https://github.com/radmanesh/scrabble-bot",
+    description:
+      "Reads a Words With Friends screenshot, rebuilds the board and rack, and finds the highest-scoring legal moves.",
   },
 ] satisfies Experiment[];
 
