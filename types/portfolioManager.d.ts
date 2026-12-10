@@ -39,6 +39,8 @@ declare module "portfolioManager" {
     description: string;
     logo: JSX.Element; // icon element, same pattern as Project.logo usage
     mode?: "page" | "modal";
+    url?: string; // external app; the card links here instead of /lab/[slug]
+    githubUrl?: string;
   };
 
   // un-exported
