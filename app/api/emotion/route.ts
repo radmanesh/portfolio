@@ -1,15 +1,36 @@
-import { NextRequest, NextResponse } from "next/server";
+import { NextRequest, NextResponse, after } from "next/server";
+import { SeverityNumber } from "@opentelemetry/api-logs";
+import { getPostHogLogger, flushPostHogLogs } from "@/lib/posthog-logger";
 import OpenAI from "openai";
+import { OpenAI as PostHogOpenAI } from "@posthog/ai/openai";
+import { getPostHogServer } from "@/lib/posthog-server";
 
-const openai = new OpenAI({
-  apiKey: process.env.OPENAI_API_KEY,
-});
+// PostHog's wrapper is call-compatible with OpenAI; when PostHog is not configured, use the plain client.
+const posthogClient = getPostHogServer();
+const openai: OpenAI = posthogClient
+  ? new PostHogOpenAI({ apiKey: process.env.OPENAI_API_KEY ?? "", posthog: posthogClient })
+  : new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
 
 export async function POST(request: NextRequest) {
   console.log("🚀 Emotion API called at:", new Date().toISOString());
 
   try {
-    const { message, conversationHistory = [] } = await request.json();
+    const {
+      message,
+      conversationHistory = [],
+      posthogSessionId,
+      posthogDistinctId,
+    } = await request.json();
+    // One session per browser session, one trace per turn (this request)
+    const sessionId =
+      typeof posthogSessionId === "string" && /^[A-Za-z0-9_~.@()!':|-]{1,128}$/.test(posthogSessionId)
+        ? posthogSessionId
+        : undefined;
+    const distinctId =
+      typeof posthogDistinctId === "string" && posthogDistinctId.length <= 200
+        ? posthogDistinctId
+        : undefined;
+    const traceId = crypto.randomUUID();
     console.log("📥 Received message:", message);
     console.log("📝 Conversation history length:", conversationHistory.length);
     console.log("🔑 API Key present:", !!process.env.OPENAI_API_KEY);
@@ -81,10 +102,32 @@ STRICT RULES:
       messages: contextMessages,
       max_tokens: 180,
       temperature: 0.35,
+      ...(posthogClient && {
+        posthogDistinctId: distinctId,
+        posthogTraceId: traceId,
+        posthogProperties: sessionId ? { $ai_session_id: sessionId } : undefined,
+      }),
     });
+    if (posthogClient) {
+      await posthogClient.flush().catch(() => {});
+    }
 
     const result = completion.choices[0]?.message?.content;
     console.log("✅ OpenAI response:", result);
+    // Exported to PostHog Logs: metadata only, no message text
+    getPostHogLogger()?.emit({
+      body: "emotion analysis completed",
+      severityNumber: SeverityNumber.INFO,
+      attributes: {
+        endpoint: "/api/emotion",
+        model: "gpt-4o",
+        history_length: conversationHistory.length,
+        has_result: !!result,
+        ...(distinctId && { posthogDistinctId: distinctId }),
+        ...(sessionId && { sessionId }),
+      },
+    });
+    after(flushPostHogLogs);
 
     if (!result) {
       throw new Error("No response from OpenAI");
@@ -95,6 +138,20 @@ STRICT RULES:
     return NextResponse.json(parsed);
   } catch (error) {
     console.error("❌ OpenAI API error:", error);
+    getPostHogLogger()?.emit({
+      body: "emotion analysis failed",
+      severityNumber: SeverityNumber.ERROR,
+      attributes: {
+        endpoint: "/api/emotion",
+        error_type: error instanceof Error ? error.name : "unknown",
+      },
+    });
+    after(flushPostHogLogs);
+    // This handler swallows the error, so Next.js's onRequestError never sees it
+    if (posthogClient) {
+      posthogClient.captureException(error);
+      await posthogClient.flush().catch(() => {});
+    }
     return NextResponse.json(
       { error: "Failed to analyze emotion" },
       { status: 500 }

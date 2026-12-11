@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, useRef } from "react";
+import posthog from "posthog-js";
 import { useEmotionAPI } from "@/lib/hooks/use-emotion-api";
 
 type Emotion =
@@ -217,16 +218,19 @@ export default function EmotionAvatar() {
     let conf: number = 0.6;
     let gest: Gesture = "none";
     let botResponse: string;
+    let analysisSource: "ai" | "heuristic_fallback" | "heuristic" = "heuristic";
 
     if (useAI) {
       const result = await analyzeEmotion(clean, messages);
       if (result) {
+        analysisSource = "ai";
         emo = result.emotion;
         botResponse = result.response;
         conf = Math.max(0, Math.min(1, Number(result.confidence ?? 0.6)));
         gest = result.gesture || "none";
       } else {
         // Fallback to heuristic if API fails
+        analysisSource = "heuristic_fallback";
         emo = analyzeHeuristic(text);
         botResponse = replyFor(emo);
         conf = computeHeuristicConfidence(text, emo);
@@ -238,6 +242,15 @@ export default function EmotionAvatar() {
       conf = computeHeuristicConfidence(clean, emo);
       gest = getHeuristicGesture(emo);
     }
+
+    posthog.capture("emotion_message_sent", {
+      analysis_source: analysisSource,
+      emotion: emo,
+      gesture: gest,
+      confidence: conf,
+      message_length: clean.length,
+      voice_mode: voiceMode,
+    });
 
     setEmotion(emo);
     setConfidence(conf);
@@ -315,6 +328,7 @@ export default function EmotionAvatar() {
     initializeSpeech(); // Initialize speech on user interaction
     const next = !voiceMode;
     setVoiceMode(next);
+    posthog.capture("emotion_voice_mode_toggled", { enabled: next });
     if (next) {
       startListening();
     } else {
@@ -376,7 +390,10 @@ export default function EmotionAvatar() {
           <input
             type="checkbox"
             checked={useAI}
-            onChange={(e) => setUseAI(e.target.checked)}
+            onChange={(e) => {
+              setUseAI(e.target.checked);
+              posthog.capture("emotion_ai_analysis_toggled", { enabled: e.target.checked });
+            }}
             className="rounded"
           />
           Use AI Analysis

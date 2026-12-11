@@ -1,6 +1,7 @@
 "use client";
 
 import { useTheme } from "next-themes";
+import posthog from "posthog-js";
 
 export function ThemeToggle() {
   const { theme, setTheme } = useTheme();
@@ -13,7 +14,11 @@ export function ThemeToggle() {
         id="theme-toggle"
         className="peer sr-only"
         checked={theme === "light"}
-        onChange={() => setTheme(theme === "dark" ? "light" : "dark")}
+        onChange={() => {
+          const nextTheme = theme === "dark" ? "light" : "dark";
+          setTheme(nextTheme);
+          posthog.capture("theme_toggled", { theme: nextTheme });
+        }}
         aria-label="Toggle dark mode"
       />
       <label

@@ -3,6 +3,7 @@
 import { useTheme } from "next-themes";
 import { Check, Copy } from "lucide-react";
 import { useEffect, useState } from "react";
+import posthog from "posthog-js";
 import {
   createHighlighter,
   BundledLanguage,
@@ -45,6 +46,7 @@ export function CodeBlock({ code, lang }: CodeBlockProps) {
   const copyToClipboard = async () => {
     await navigator.clipboard.writeText(code);
     setCopied(true);
+    posthog.capture("code_sample_copied", { language: lang });
     setTimeout(() => setCopied(false), 2000);
   };
 

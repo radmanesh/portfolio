@@ -1,4 +1,5 @@
 import { useState, useCallback } from "react";
+import posthog from "posthog-js";
 
 type Emotion = "neutral" | "happy" | "puzzled" | "excited" | "annoyed" | "sad" | "surprised" | "angry" | "bored" | "calm" | "fearful";
 type Gesture = "none" | "nod" | "eyeroll" | "shake" | "tiltBack" | "eyesWide" | "leanIn" | "tiltSide";
@@ -31,7 +32,10 @@ export function useEmotionAPI() {
         },
         body: JSON.stringify({
           message,
-          conversationHistory
+          conversationHistory,
+          // Lets the server tie the LLM generation to this browser session/person
+          posthogSessionId: posthog.get_session_id?.(),
+          posthogDistinctId: posthog.get_distinct_id?.(),
         }),
       });
 

@@ -3,6 +3,7 @@
 import { Project } from "portfolioManager";
 import { ComponentProps } from "react";
 import { SiGithub } from "react-icons/si";
+import posthog from "posthog-js";
 import { Badge } from "@/components/ui/badge";
 
 // --------- COMPONENT PROPS ---------
@@ -27,6 +28,10 @@ export function ProjectCard({ project, ...props }: Readonly<ProjectCardProps>) {
                     onClick={(e) => {
                       e.preventDefault();
                       e.stopPropagation();
+                      posthog.capture("project_github_link_clicked", {
+                        project_title: project.title,
+                        github_url: project.githubUrl,
+                      });
                       window.open(project.githubUrl, '_blank', 'noopener,noreferrer');
                     }}
                     className="shrink-0 text-muted-foreground hover:text-foreground transition-colors"
