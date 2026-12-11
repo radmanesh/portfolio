@@ -1,7 +1,42 @@
 "use client";
 
-import { useEffect, useState, useRef } from "react";
+import { useEffect, useState, useRef, useSyncExternalStore } from "react";
 import { useEmotionAPI } from "@/lib/hooks/use-emotion-api";
+
+// Minimal Web Speech API typings (not in lib.dom for all browsers)
+type SpeechRecognitionResultEvent = {
+  resultIndex: number;
+  results: ArrayLike<ArrayLike<{ transcript: string }> & { isFinal: boolean }>;
+};
+type SpeechRecognitionInstance = {
+  continuous: boolean;
+  interimResults: boolean;
+  lang: string;
+  onstart: (() => void) | null;
+  onerror: (() => void) | null;
+  onend: (() => void) | null;
+  onresult: ((event: SpeechRecognitionResultEvent) => void) | null;
+  start: () => void;
+  stop: () => void;
+};
+type SpeechRecognitionCtor = new () => SpeechRecognitionInstance;
+type SpeechWindow = Window & {
+  SpeechRecognition?: SpeechRecognitionCtor;
+  webkitSpeechRecognition?: SpeechRecognitionCtor;
+};
+
+const REDUCED_MOTION_QUERY = "(prefers-reduced-motion: reduce)";
+function subscribeReducedMotion(callback: () => void) {
+  const mq = window.matchMedia(REDUCED_MOTION_QUERY);
+  try {
+    mq.addEventListener("change", callback);
+    return () => mq.removeEventListener("change", callback);
+  } catch {
+    // Safari fallback
+    mq.addListener(callback);
+    return () => mq.removeListener(callback);
+  }
+}
 
 type Emotion =
   | "neutral"
@@ -47,7 +82,7 @@ export default function EmotionAvatar() {
   const [voiceMode, setVoiceMode] = useState(false);
   const [listening, setListening] = useState(false);
   const [speechInitialized, setSpeechInitialized] = useState(false);
-  const recognitionRef = useRef<any | null>(null);
+  const recognitionRef = useRef<SpeechRecognitionInstance | null>(null);
   const chatEndRef = useRef<HTMLDivElement | null>(null);
 
   // Initialize speech synthesis on first user interaction (required for mobile)
@@ -261,7 +296,8 @@ export default function EmotionAvatar() {
   // Speech recognition helpers
   const startListening = () => {
     if (typeof window === "undefined") return;
-    const SR: any = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
+    const w = window as SpeechWindow;
+    const SR = w.SpeechRecognition || w.webkitSpeechRecognition;
     if (!SR) return;
     // If currently speaking, don't start yet
     if (speaking) return;
@@ -274,7 +310,7 @@ export default function EmotionAvatar() {
       rec.onstart = () => setListening(true);
       rec.onerror = () => setListening(false);
       rec.onend = () => setListening(false);
-      rec.onresult = (event: any) => {
+      rec.onresult = (event: SpeechRecognitionResultEvent) => {
         let transcript = "";
         for (let i = event.resultIndex; i < event.results.length; i++) {
           transcript += event.results[i][0].transcript;
@@ -325,7 +361,10 @@ export default function EmotionAvatar() {
   // Pause listening while TTS is speaking; resume afterward if voice mode is on
   useEffect(() => {
     if (speaking) {
-      stopListening();
+      // Stop the recognizer; its onend handler resets `listening`
+      try {
+        recognitionRef.current?.stop();
+      } catch {}
     } else if (voiceMode) {
       // small delay to avoid picking up the tail of TTS
       const t = setTimeout(() => startListening(), 250);
@@ -414,7 +453,7 @@ export default function EmotionAvatar() {
               </button>
               <button
                 onClick={toggleVoiceMode}
-                disabled={loading || (typeof window !== "undefined" && !("SpeechRecognition" in window || ("webkitSpeechRecognition" in (window as any))))}
+                disabled={loading || (typeof window !== "undefined" && !("SpeechRecognition" in window || ("webkitSpeechRecognition" in window)))}
                 className={[
                   "px-3 py-2 rounded-md border flex-shrink-0 text-sm",
                   voiceMode
@@ -515,22 +554,11 @@ function SvgAvatar({
   gesture: Gesture;
 }) {
   const [blink, setBlink] = useState(false);
-  const [reducedMotion, setReducedMotion] = useState(false);
-
-  useEffect(() => {
-    if (typeof window === "undefined") return;
-    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
-    setReducedMotion(mq.matches);
-    const handler = () => setReducedMotion(mq.matches);
-    try {
-      mq.addEventListener("change", handler);
-      return () => mq.removeEventListener("change", handler);
-    } catch {
-      // Safari fallback
-      mq.addListener(handler);
-      return () => mq.removeListener(handler);
-    }
-  }, []);
+  const reducedMotion = useSyncExternalStore(
+    subscribeReducedMotion,
+    () => window.matchMedia(REDUCED_MOTION_QUERY).matches,
+    () => false
+  );
 
   useEffect(() => {
     let alive = true;
@@ -657,7 +685,7 @@ function SvgAvatar({
   const ringOpacity = speaking ? 0.18 : 0.12;
 
   const gestureClass = reducedMotion ? "gesture-none" : `gesture-${gesture}`;
-  const svgStyle = { ["--avatar-accent" as any]: pal.accent } as React.CSSProperties;
+  const svgStyle = { "--avatar-accent": pal.accent } as React.CSSProperties;
   return (
     <svg viewBox="0 0 200 200" className={`w-full h-auto ${gestureClass} emotion-${emotion}`} style={svgStyle}>
       <defs>

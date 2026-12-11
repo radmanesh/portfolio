@@ -1,5 +1,5 @@
 import Image from "next/image";
-import { ComponentProps } from "react";
+import { ComponentProps, ReactNode } from "react";
 import type { MDXComponents } from "mdx/types";
 
 import { CodeBlock } from "@/components/shared/code-block";
@@ -17,7 +17,7 @@ function NextImage({ alt, ...props }: ComponentProps<typeof Image>) {
   );
 }
 
-function TOC({ children }: { children: any }) {
+function TOC({ children }: { children: ReactNode }) {
   return (
     <details id="toc" className="hover:cursor-pointer">
       <summary className="uppercase text-lg">On this Page</summary>

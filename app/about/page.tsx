@@ -26,7 +26,7 @@ export default function AboutPage() {
       <SectionTitle text="About me" />
       <div className="grid grid-cols-1 gap-4">
         <p className="text-base text-justify text-muted-foreground tracking-tight font-normal">
-          I'm Arman Radmanesh — a Graduate Research Assistant and MS Data Science & Analytics student at the University of Oklahoma.
+          I&apos;m Arman Radmanesh — a Graduate Research Assistant and MS Data Science & Analytics student at the University of Oklahoma.
           I build agentic AI systems, multimodal LLM pipelines, and production-grade research tools that solve complex, real-world problems.
         </p>
         <p className="text-base text-justify text-muted-foreground tracking-tight font-normal">

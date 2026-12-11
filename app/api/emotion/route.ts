@@ -1,9 +1,22 @@
 import { NextRequest, NextResponse } from "next/server";
-import OpenAI from "openai";
+import { OpenAI } from "@posthog/ai/openai";
+import { PostHog } from "posthog-node";
+
+const posthog = new PostHog(process.env.POSTHOG_API_KEY!, {
+  host: process.env.POSTHOG_HOST,
+  flushAt: 1,
+  flushInterval: 0,
+  requestTimeout: 2000,
+  fetchRetryCount: 0,
+});
 
 const openai = new OpenAI({
-  apiKey: process.env.OPENAI_API_KEY,
+  apiKey: process.env.OPENAI_API_KEY!,
+  posthog,
 });
+
+// The app has no conversation id, so one server process run is one session.
+const sessionId = crypto.randomUUID();
 
 export async function POST(request: NextRequest) {
   console.log("🚀 Emotion API called at:", new Date().toISOString());
@@ -63,7 +76,7 @@ STRICT RULES:
 
     // Add recent conversation history (last 10 messages for richer context)
     const recentHistory = conversationHistory.slice(-10);
-    recentHistory.forEach((msg: any) => {
+    recentHistory.forEach((msg: { role: string; text: string }) => {
       contextMessages.push({
         role: msg.role === "agent" ? "assistant" : "user",
         content: msg.text
@@ -76,12 +89,16 @@ STRICT RULES:
       content: message
     });
 
+    // One request is one turn, so it gets its own trace id
     const completion = await openai.chat.completions.create({
       model: "gpt-4o",
       messages: contextMessages,
       max_tokens: 180,
       temperature: 0.35,
+      posthogTraceId: crypto.randomUUID(),
+      posthogProperties: { $ai_session_id: sessionId },
     });
+    await posthog.flush().catch(() => {});
 
     const result = completion.choices[0]?.message?.content;
     console.log("✅ OpenAI response:", result);

@@ -7,10 +7,10 @@ export function About() {
     <Section>
       <SectionTitle text="Meet me" />
       <div className="grid grid-cols-1 gap-4 leading-relaxed md:leading-normal tracking-tight text-muted-foreground selection:text-muted-foreground/80">
-        <p className="font-semibold md:text-lg">Hi, I'm Arman Radmanesh.</p>
+        <p className="font-semibold md:text-lg">Hi, I&apos;m Arman Radmanesh.</p>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-base">
           <p>
-            I'm a Graduate Research Assistant at the University of Oklahoma, pursuing an MS in Data Science & Analytics.
+            I&apos;m a Graduate Research Assistant at the University of Oklahoma, pursuing an MS in Data Science & Analytics.
             I build agentic AI systems, multimodal LLM pipelines, and production-grade research tools.
           </p>
           <p>

@@ -2,7 +2,7 @@ import { cn } from "@/lib/utils";
 import { ComponentProps } from "react";
 
 // --------- SECTION COMPONENT ---------
-interface SectionProps extends ComponentProps<"section"> {}
+type SectionProps = ComponentProps<"section">;
 
 function Section({ children, ...props }: SectionProps) {
   return (

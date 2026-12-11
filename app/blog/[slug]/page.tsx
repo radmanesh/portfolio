@@ -95,7 +95,7 @@ export default async function PostPage({ params }: Readonly<PostPageProps>) {
       </div>
       <hr />
       <div className="prose">
-        <MDXContent components={mdxComponents} />
+        {MDXContent({ components: mdxComponents })}
       </div>
     </article>
   );

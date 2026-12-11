@@ -1,4 +1,4 @@
-export function calculateReadingTime(mdxContent: any) {
+export function calculateReadingTime(mdxContent: string) {
   // Define the average reading speed (words per minute)
   const wordsPerMinute = 200;
 
@@ -6,7 +6,7 @@ export function calculateReadingTime(mdxContent: any) {
   const text = mdxContent.replace(/<\/?[^>]+(>|$)/g, ""); // Basic stripping of HTML tags
   const wordCount = text
     .split(/\s+/)
-    .filter((word: any) => word.length > 0).length;
+    .filter((word) => word.length > 0).length;
 
   // Calculate reading time
   const readingTime = Math.ceil(wordCount / wordsPerMinute);

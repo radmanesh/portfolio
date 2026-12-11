@@ -116,7 +116,6 @@ export default function ConwaysGameOfLife() {
   const [dragStart, setDragStart] = useState({ x: 0, y: 0 });
   const [isDrawing, setIsDrawing] = useState(false);
   const [drawMode, setDrawMode] = useState<"alive" | "dead">("alive");
-  const [isMounted, setIsMounted] = useState(false);
 
   // Set responsive canvas size
   useEffect(() => {
@@ -279,19 +278,12 @@ export default function ConwaysGameOfLife() {
   // Initial render effect
   useEffect(() => {
     // Ensure initial render after canvas is mounted
-    setIsMounted(true);
     const timer = setTimeout(() => {
       draw();
     }, 50);
     return () => clearTimeout(timer);
   }, []);
 
-  // Mount effect to trigger initial draw
-  useEffect(() => {
-    if (isMounted) {
-      draw();
-    }
-  }, [isMounted, draw]);
 
   // Canvas resize effect
   useEffect(() => {
