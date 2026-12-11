@@ -3,6 +3,7 @@
 import { Project } from "portfolioManager";
 import { ComponentProps } from "react";
 import { SiGithub } from "react-icons/si";
+import posthog from "posthog-js";
 import { Badge } from "@/components/ui/badge";
 
 // --------- COMPONENT PROPS ---------
@@ -14,7 +15,17 @@ interface ProjectCardProps extends ComponentProps<"a"> {
 export function ProjectCard({ project, ...props }: Readonly<ProjectCardProps>) {
   return (
     <div className="rounded-lg border text-card-foreground relative overflow-hidden transition-all duration-300 bg-zinc-100 dark:bg-zinc-800 border-zinc-200 dark:border-zinc-700 hover:border-zinc-500 dark:hover:border-zinc-400">
-      <a href={project.url} {...props} className="block">
+      <a
+        href={project.url}
+        onClick={() =>
+          posthog.capture("project_clicked", {
+            project_id: project.id,
+            project_title: project.title,
+          })
+        }
+        {...props}
+        className="block"
+      >
         <div className="p-4">
           <div className="flex items-start gap-4">
             <div className="shrink-0">{project.logo}</div>
@@ -27,6 +38,10 @@ export function ProjectCard({ project, ...props }: Readonly<ProjectCardProps>) {
                     onClick={(e) => {
                       e.preventDefault();
                       e.stopPropagation();
+                      posthog.capture("project_github_clicked", {
+                        project_id: project.id,
+                        project_title: project.title,
+                      });
                       window.open(project.githubUrl, '_blank', 'noopener,noreferrer');
                     }}
                     className="shrink-0 text-muted-foreground hover:text-foreground transition-colors"

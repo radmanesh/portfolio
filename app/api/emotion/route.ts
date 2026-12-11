@@ -1,6 +1,11 @@
-import { NextRequest, NextResponse } from "next/server";
+import { after, NextRequest, NextResponse } from "next/server";
 import { OpenAI } from "@posthog/ai/openai";
 import { PostHog } from "posthog-node";
+import {
+  flushPostHogLogs,
+  getPostHogLogger,
+  SeverityNumber,
+} from "@/lib/posthog-logger";
 
 const posthog = new PostHog(process.env.POSTHOG_API_KEY!, {
   host: process.env.POSTHOG_HOST,
@@ -20,6 +25,15 @@ const sessionId = crypto.randomUUID();
 
 export async function POST(request: NextRequest) {
   console.log("🚀 Emotion API called at:", new Date().toISOString());
+
+  // PostHog log lines carry no message text or user data
+  const phLogger = getPostHogLogger();
+  phLogger?.emit({
+    body: "Emotion analysis requested",
+    severityNumber: SeverityNumber.INFO,
+    attributes: { endpoint: "/api/emotion", method: "POST" },
+  });
+  after(flushPostHogLogs);
 
   try {
     const { message, conversationHistory = [] } = await request.json();
@@ -112,6 +126,14 @@ STRICT RULES:
     return NextResponse.json(parsed);
   } catch (error) {
     console.error("❌ OpenAI API error:", error);
+    phLogger?.emit({
+      body: "Emotion analysis failed",
+      severityNumber: SeverityNumber.ERROR,
+      attributes: {
+        endpoint: "/api/emotion",
+        error_type: error instanceof Error ? error.name : "unknown",
+      },
+    });
     return NextResponse.json(
       { error: "Failed to analyze emotion" },
       { status: 500 }

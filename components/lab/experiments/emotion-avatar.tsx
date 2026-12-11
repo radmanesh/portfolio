@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, useRef, useSyncExternalStore } from "react";
+import posthog from "posthog-js";
 import { useEmotionAPI } from "@/lib/hooks/use-emotion-api";
 
 // Minimal Web Speech API typings (not in lib.dom for all browsers)
@@ -252,16 +253,19 @@ export default function EmotionAvatar() {
     let conf: number = 0.6;
     let gest: Gesture = "none";
     let botResponse: string;
+    let analysisSource: "ai" | "heuristic" | "heuristic_fallback" = "heuristic";
 
     if (useAI) {
       const result = await analyzeEmotion(clean, messages);
       if (result) {
+        analysisSource = "ai";
         emo = result.emotion;
         botResponse = result.response;
         conf = Math.max(0, Math.min(1, Number(result.confidence ?? 0.6)));
         gest = result.gesture || "none";
       } else {
         // Fallback to heuristic if API fails
+        analysisSource = "heuristic_fallback";
         emo = analyzeHeuristic(text);
         botResponse = replyFor(emo);
         conf = computeHeuristicConfidence(text, emo);
@@ -276,6 +280,15 @@ export default function EmotionAvatar() {
 
     setEmotion(emo);
     setConfidence(conf);
+
+    posthog.capture("emotion_message_sent", {
+      analysis_source: analysisSource,
+      input_mode: voiceMode ? "voice" : "text",
+      message_length: clean.length,
+      detected_emotion: emo,
+      gesture: gest,
+      confidence: conf,
+    });
 
   // Apply LLM-controlled gesture (debounce identical rapid repeats)
   setGesture((prev) => (prev === gest ? prev : gest));
@@ -351,6 +364,7 @@ export default function EmotionAvatar() {
     initializeSpeech(); // Initialize speech on user interaction
     const next = !voiceMode;
     setVoiceMode(next);
+    posthog.capture("emotion_voice_mode_toggled", { enabled: next });
     if (next) {
       startListening();
     } else {

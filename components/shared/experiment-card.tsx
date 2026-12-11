@@ -4,6 +4,7 @@ import { Experiment } from "portfolioManager";
 import { ComponentProps } from "react";
 import { ArrowUpRight } from "lucide-react";
 import { SiGithub } from "react-icons/si";
+import posthog from "posthog-js";
 
 // --------- COMPONENT PROPS ---------
 interface ExperimentCardProps extends ComponentProps<"a"> {
@@ -18,6 +19,13 @@ export function ExperimentCard({ experiment, ...props }: Readonly<ExperimentCard
   return (
     <a
       href={href}
+      onClick={() =>
+        posthog.capture("experiment_opened", {
+          experiment_id: experiment.id,
+          experiment_slug: experiment.slug,
+          is_external: isExternal,
+        })
+      }
       {...(isExternal ? { target: "_blank", rel: "noopener noreferrer" } : {})}
       {...props}
     >
@@ -41,6 +49,10 @@ export function ExperimentCard({ experiment, ...props }: Readonly<ExperimentCard
                   onClick={(e) => {
                     e.preventDefault();
                     e.stopPropagation();
+                    posthog.capture("experiment_github_clicked", {
+                      experiment_id: experiment.id,
+                      experiment_slug: experiment.slug,
+                    });
                     window.open(experiment.githubUrl, "_blank", "noopener,noreferrer");
                   }}
                   className="shrink-0 text-muted-foreground hover:text-foreground transition-colors"

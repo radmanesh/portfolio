@@ -9,6 +9,8 @@ import {
   BundledTheme,
 } from "shiki/bundle/web";
 
+import posthog from "posthog-js";
+
 import { Button } from "@/components/ui/button";
 
 // --------- PROPS --------- //
@@ -44,6 +46,7 @@ export function CodeBlock({ code, lang }: CodeBlockProps) {
 
   const copyToClipboard = async () => {
     await navigator.clipboard.writeText(code);
+    posthog.capture("code_sample_copied", { language: lang });
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
   };
