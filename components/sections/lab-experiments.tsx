@@ -5,8 +5,8 @@ import { Section, SectionTitle } from "@/components/shared/section";
 
 // --------- COMPONENT ---------
 export function LabExperiments() {
-  // Show the last three available experiments
-  const featuredExperiments = LABS.slice(-3).reverse();
+  // Show the first three experiments, in the order listed in content/labs.tsx
+  const featuredExperiments = LABS.slice(0, 3);
 
   if (featuredExperiments.length === 0) return null;
 

@@ -29,6 +29,11 @@ Privacy mode is off, which is the SDK default, so prompt and completion content 
 
 To exclude that content, add `posthogPrivacyMode: true` to the `openai.chat.completions.create` call in `app/api/emotion/route.ts`. It removes `$ai_input` and `$ai_output_choices` from SDK-captured events only. See [AI Observability privacy mode](https://posthog.com/docs/ai-observability/privacy-mode).
 
+## Notes
+
+- This run found the instrumentation already in place from an earlier pass, so it made no further code changes. The wrapped client in `app/api/emotion/route.ts` was checked against the install doc and the skill's cardinality rules.
+- The route builds its own `PostHog` client from `POSTHOG_API_KEY` and `POSTHOG_HOST`. The app's existing server client in `lib/posthog-server.ts` reads `NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN` and `NEXT_PUBLIC_POSTHOG_HOST`. Both point at the same project. If `POSTHOG_API_KEY` is unset, `posthog-node` rejects the missing key when the route module loads, so set it in every environment where `/api/emotion` runs.
+
 ## Next steps
 
 1. Set `POSTHOG_API_KEY` and `POSTHOG_HOST` in your deployment environment. Keep `OPENAI_API_KEY` set there too.

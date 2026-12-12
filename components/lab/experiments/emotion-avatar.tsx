@@ -25,6 +25,15 @@ type SpeechWindow = Window & {
   webkitSpeechRecognition?: SpeechRecognitionCtor;
 };
 
+// Browser feature support never changes after load; server snapshot is "unsupported"
+const noopSubscribe = () => () => {};
+function useBrowserSupport(check: () => boolean) {
+  return useSyncExternalStore(noopSubscribe, check, () => false);
+}
+const hasSpeechSynthesis = () => "speechSynthesis" in window;
+const hasSpeechRecognition = () =>
+  "SpeechRecognition" in window || "webkitSpeechRecognition" in window;
+
 const REDUCED_MOTION_QUERY = "(prefers-reduced-motion: reduce)";
 function subscribeReducedMotion(callback: () => void) {
   const mq = window.matchMedia(REDUCED_MOTION_QUERY);
@@ -83,6 +92,8 @@ export default function EmotionAvatar() {
   const [listening, setListening] = useState(false);
   const [speechInitialized, setSpeechInitialized] = useState(false);
   const recognitionRef = useRef<SpeechRecognitionInstance | null>(null);
+  const speechSynthesisSupported = useBrowserSupport(hasSpeechSynthesis);
+  const speechRecognitionSupported = useBrowserSupport(hasSpeechRecognition);
   const chatEndRef = useRef<HTMLDivElement | null>(null);
 
   // Initialize speech synthesis on first user interaction (required for mobile)
@@ -453,7 +464,7 @@ export default function EmotionAvatar() {
               </button>
               <button
                 onClick={toggleVoiceMode}
-                disabled={loading || (typeof window !== "undefined" && !("SpeechRecognition" in window || ("webkitSpeechRecognition" in window)))}
+                disabled={loading || !speechRecognitionSupported}
                 className={[
                   "px-3 py-2 rounded-md border flex-shrink-0 text-sm",
                   voiceMode
@@ -538,7 +549,7 @@ export default function EmotionAvatar() {
       <div className="text-xs text-muted-foreground flex flex-wrap gap-1">
         <span>{useAI ? "Using OpenAI with conversation context for emotion analysis and gesture control" : "Using heuristic analysis"}</span>
         <span>•</span>
-        <span>Speech synthesis {typeof window !== "undefined" && "speechSynthesis" in window ? "enabled" : "not supported"}</span>
+        <span>Speech synthesis {speechSynthesisSupported ? "enabled" : "not supported"}</span>
       </div>
     </div>
   );
