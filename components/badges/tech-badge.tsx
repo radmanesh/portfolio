@@ -68,7 +68,6 @@ export function TechBadge({ tech }: TechBadgeProps) {
       style={{
         borderColor: color,
         backgroundColor: hexToRgba(color, 0.1),
-        color: color,
       }}
     >
       {tech}
