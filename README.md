@@ -1,6 +1,6 @@
 # Portfolio ✨
 
-[Personal portfolio](https://github.com/radmanesh/portfolio) built with [Next.js] 16 and [Contentlayer], originally based on [ahmedsomaa/portfolio](https://github.com/ahmedsomaa/portfolio).
+[Personal portfolio](https://github.com/radmanesh/portfolio) built with [Next.js](https://nextjs.org/) 16 and [Contentlayer](https://contentlayer.dev/), originally based on [ahmedsomaa/portfolio](https://github.com/ahmedsomaa/portfolio).
 
 ## Built With
 
@@ -27,7 +27,7 @@ bun run content:build && bun run dev
 
 ### Fonts
 
-I use 4 font variables. Change them to your own styles in `app/layer.tsx`.
+I use 4 font variables. Change them to your own styles in `app/layout.tsx`.
 
 - `font-logo` for the website's logo.
 - `font-display` for the landing page headline.
@@ -50,23 +50,32 @@ Add your projects in `/content/projects.tsx`. Each project should have:
 
 - `id`: Unique identifier (string)
 - `title`: Project name
-- `url`: Project URL or GitHub link
-- `githubUrl`: (Optional) GitHub repository URL
+- `group`: `"Research"`, `"Tools"` or `"Platforms"` (the sections on `/projects`)
 - `logo`: Icon component from `lucide-react` (e.g., `<Bot className="project-logo" />`)
+- `period`: When you worked on it (e.g., `"Jun 2025 to Oct 2026"`)
 - `description`: Brief project description
-- `tags`: (Optional) Array of tag strings (e.g., `["React", "TypeScript"]`)
 - `featured`: Boolean to show on homepage
+- `question`: (Optional) The question the project tries to answer
+- `metrics`: (Optional) Results, each with a `value` and a `label`
+- `status`: (Optional) A caveat readers should know (e.g., `"Beta"`)
+- `links`: (Optional) Links, each with a `label` and an `href`
+- `tags`: (Optional) Array of tag strings (e.g., `["React", "TypeScript"]`)
+
+Projects appear in the order they are listed.
 
 Example:
 ```tsx
 {
-  id: "1",
+  id: "my-project",
+  group: "Tools",
   featured: true,
   title: "My Project",
-  url: "https://example.com",
-  githubUrl: "https://github.com/username/project",
+  period: "2026",
   logo: <Code className="project-logo" />,
+  question: "What does this project find out?",
   description: "A brief description of the project.",
+  metrics: [{ value: "200", label: "test cases" }],
+  links: [{ label: "Code", href: "https://github.com/username/project" }],
   tags: ["React", "Next.js", "TypeScript"],
 }
 ```
@@ -78,6 +87,8 @@ Add experiments in three steps:
 1. **Add experiment metadata** in `/content/labs.tsx`:
    - `id`: Unique identifier
    - `slug`: URL-friendly identifier (used in `/lab/[slug]`)
+   - `url`: (Optional) Address of an external app; the card links there and needs no `/lab` page
+   - `githubUrl`: (Optional) Repository link
    - `title`: Experiment name
    - `logo`: Icon component from `lucide-react`
    - `mode`: "page" or "modal" (usually "page")
@@ -123,5 +134,5 @@ I use contentlayer alongside mdx. Delete the files under `/posts`, and add your 
 
 ### Syntax Highlighting
 
-I made a custom code block component `/components/code-block.tsx` using shiki. Change your
+I made a custom code block component `/components/shared/code-block.tsx` using shiki. Change your
 light & dark themes there.

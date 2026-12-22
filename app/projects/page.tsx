@@ -1,41 +1,39 @@
-import PROJECTS from "@/content/projects";
-import { SectionTitle } from "@/components/shared/section";
-import { ProjectCard } from "@/components/shared/project-card";
-import { PaginationButton } from "@/components/shared/pagination-button";
+import type { Metadata } from "next";
 
-// --------- PAGE PROPS---------
-interface ProjectsPageProps {
-  searchParams: Promise<{ page?: string }>;
-}
+import PROJECTS, { PROJECT_GROUPS } from "@/content/projects";
+import { Section, SectionTitle } from "@/components/shared/section";
+import { ProjectRow } from "@/components/shared/project-row";
+
+// --------- METADATA ---------
+export const metadata: Metadata = {
+  title: "Projects",
+  description:
+    "Research, tools and platforms by Arman Radmanesh, with the question behind each project, its results and its code.",
+};
 
 // --------- PAGE ---------
-export default async function ProjectsPage({
-  searchParams,
-}: ProjectsPageProps) {
-  const { page } = await searchParams;
-  const start = 0;
-  const ITEMS_PER_PAGE = 6;
-  const currentPage = Number(page) || 1;
-  const end = ITEMS_PER_PAGE * currentPage;
-
-  const visibleProjects = PROJECTS.slice(start, end);
-  const hasMore = end < PROJECTS.length;
-
+export default function ProjectsPage() {
   return (
-    <div className="space-y-12">
-      <SectionTitle text="Projects" />
-      <div className="grid grid-cols-1 gap-4">
-        {visibleProjects.map((project) => (
-          <ProjectCard key={project.id} project={project} />
-        ))}
+    <div className="space-y-16">
+      <div className="space-y-4">
+        <SectionTitle as="h1" text="Projects" />
+        <p className="text-muted-foreground">
+          Each project starts with the question it tries to answer. Where there
+          are results, they are listed with their sample size.
+        </p>
       </div>
-      <div className="flex justify-center">
-        <PaginationButton
-          hasMore={hasMore}
-          baseHref="/projects"
-          currentPage={currentPage}
-        />
-      </div>
+      {PROJECT_GROUPS.map((group) => (
+        <Section key={group}>
+          <SectionTitle text={group} />
+          <div>
+            {PROJECTS.filter((project) => project.group === group).map(
+              (project) => (
+                <ProjectRow key={project.id} project={project} />
+              )
+            )}
+          </div>
+        </Section>
+      ))}
     </div>
   );
 }

@@ -1,0 +1,39 @@
+---
+title: An AI Agent That Answers Student Emails and Never Sends One
+publishedAt: 2026-10-12
+summary: The agent drafts replies from the course's own documents and then stops. The instructor decides what to send.
+cover: /posts/email-draft-agent.png
+tag: agentic-ai education copilot-studio
+---
+
+I built an AI agent that answers student emails. It has never sent one, and that's the design.
+
+## The problem
+
+An instructor gets the same questions all semester. When is the project due? What's the late policy? Can I make up the quiz? The answers are all in the syllabus. The time goes to typing them again and again.
+
+## What the agent does
+
+1. It reads the incoming student email.
+2. It grounds the answer in a knowledge base built from that course's syllabus, schedule, and policies. Web search is turned off, so it can't pull in some other university's rules.
+3. It writes a suggested reply and saves it to the instructor's Drafts folder.
+
+Then it stops. The instructor opens the draft, edits it if needed, and decides whether to send.
+
+If the question is outside the knowledge base, the draft says so instead of guessing.
+
+## How it is built
+
+I built it in Microsoft Copilot Studio, with Power Automate for the scheduled version. The knowledge base comes straight from the course's Canvas export, so setting up a new course is mostly a document conversion, not prompt engineering.
+
+## What I'm testing next
+
+Two things: ambiguous emails, and whether the draft quality holds up when the knowledge base is thin.
+
+## Credit
+
+This project is part of my Graduate Assistantship at the University of Oklahoma's Price College of Business, under the supervision of Naveen Kumar, Ph.D. I'm grateful for his guidance and support in exploring practical uses of agentic AI in higher education, particularly ones that reduce instructors' administrative workload without removing human oversight.
+
+The tedious part was never the judgment. It was the typing.
+
+*First posted [on LinkedIn](https://www.linkedin.com/posts/armanradmanesh_aiineducation-agenticai-copilotstudio-activity-7515434896794791936-89Uz).*

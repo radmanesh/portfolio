@@ -98,14 +98,15 @@ function TimelineLink({
       {...props}
       href={href}
       className={cn(
-        "group flex w-max items-center text-pretty text-sm md:text-base text-zinc-600 transition-colors duration-150 hover:text-black dark:border-zinc-800 dark:text-zinc-400 dark:hover:text-white"
+        "group w-fit text-pretty text-sm md:text-base text-zinc-600 transition-colors duration-150 hover:text-black dark:border-zinc-800 dark:text-zinc-400 dark:hover:text-white",
+        className
       )}
     >
       <span>{children}</span>
       <ArrowUpRight
         size={12}
         strokeWidth={1.5}
-        className="ml-1 duration-150 group-hover:translate-x-[1.5px]"
+        className="ml-1 inline duration-150 group-hover:translate-x-[1.5px]"
       />
     </Link>
   );

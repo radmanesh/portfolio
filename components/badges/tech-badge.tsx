@@ -1,52 +1,28 @@
 import { Badge } from "../ui/badge";
 
 // --------- COLOR MAPPING ---------
-const hexToRgba = (hex: string, alpha: number): string => {
-  const r = parseInt(hex.slice(1, 3), 16);
-  const g = parseInt(hex.slice(3, 5), 16);
-  const b = parseInt(hex.slice(5, 7), 16);
-  return `rgba(${r}, ${g}, ${b}, ${alpha})`;
-};
-
 const getTechColor = (tech: string): string => {
   const colorMap: Record<string, string> = {
-    // AI & ML
     "PyTorch": "#EE4C2C",
-    "TensorFlow": "#FF6F00",
-    "LangChain": "#1C3C3C",
-    "LangGraph": "#1C3C3C",
+    "Hugging Face": "#FFD21E",
+    "vLLM": "#FDB515",
+    "LangGraph": "#4B9C8E",
     "LlamaIndex": "#4A90E2",
-    "Qwen": "#6366F1",
-    "Vision-LLMs": "#8B5CF6",
-    "RLHF methods": "#EC4899",
-    // No-code / low-code platforms
-    "KNIME Analytics": "#D4A20B",
-    "n8n": "#EA4B71",
-    "Dify": "#1C64F2",
-    // Backend & Infrastructure
-    "Node.js": "#339933",
-    "Express": "#000000",
-    "Python APIs": "#3776AB",
-    "Docker": "#2496ED",
-    "GCP (Cloud Run, Vertex AI)": "#4285F4",
-    "Lambda Labs GPU": "#FF6B35",
-    "OSCER SLURM": "#1E88E5",
-    "Delta AI": "#6366F1",
-    "WandB": "#FFBE00",
-    "Phoenix Arize": "#7C3AED",
-    // Frontend
-    "Next.js": "#000000",
-    "React": "#61DAFB",
+    "Copilot Studio": "#0F6CBD",
+    "KNIME": "#D4A20B",
+    "Python": "#3776AB",
     "TypeScript": "#3178C6",
-    "Tailwind": "#06B6D4",
-    "CSS": "#1572B6",
-    "Responsive Design": "#6B7280",
-    // Databases
-    "MongoDB": "#47A248",
-    "PostgreSQL": "#336791",
-    "ChromaDB": "#FF6B6B",
-    "Redis": "#DC382D",
-    "Firestore": "#FFA000",
+    "Java": "#E76F00",
+    "Scala": "#DC322F",
+    "SQL": "#336791",
+    "R": "#276DC3",
+    "FastAPI": "#009688",
+    "React": "#61DAFB",
+    "Next.js": "#737373",
+    "Docker": "#2496ED",
+    "Google Cloud": "#4285F4",
+    "Firebase": "#FFA000",
+    "Playwright": "#2EAD33",
   };
 
   return colorMap[tech] || "#6B7280"; // Default neutral gray
@@ -59,20 +35,17 @@ interface TechBadgeProps {
 
 // --------- COMPONENT ---------
 export function TechBadge({ tech }: TechBadgeProps) {
-  const color = getTechColor(tech);
-
   return (
     <Badge
       variant="outline"
-      className="rounded-full text-xs border"
-      style={{
-        borderColor: color,
-        backgroundColor: hexToRgba(color, 0.1),
-        color: color,
-      }}
+      className="gap-1.5 rounded-full border-zinc-300 font-medium dark:border-zinc-700"
     >
+      <span
+        aria-hidden="true"
+        className="size-2 rounded-full"
+        style={{ backgroundColor: getTechColor(tech) }}
+      />
       {tech}
     </Badge>
   );
 }
-

@@ -6,7 +6,7 @@ import { Header } from "@/components/layout/header";
 import { Footer } from "@/components/layout/footer";
 import { ThemeProvider } from "@/components/shared/theme-provider";
 import { MaxWidthWrapper } from "@/components/layout/max-width-wrapper";
-import { HeyAllBanner } from "@/components/banners/hey-banner";
+import { SITE_URL } from "@/lib/site";
 
 // --------- FONTS ---------
 const dmMono = DM_Mono({
@@ -29,32 +29,28 @@ const fontSans = Karla({
 });
 
 // --------- METADATA ---------
+const title = "Arman Radmanesh";
+const description =
+  "Arman Radmanesh builds AI agents and the benchmarks that test whether they work. Graduate student in data science at the University of Oklahoma.";
+
 export const metadata: Metadata = {
-  metadataBase: new URL("https://radmanesh.vercel.app/"),
-  title: { default: "Radmanesh", template: "%s | Radmanesh" },
-  description: "Personal homepage of Arman Radmanesh ✨",
+  metadataBase: new URL(SITE_URL),
+  title: { default: title, template: `%s | ${title}` },
+  description,
   keywords: [
-    "Radmanesh",
-    "Software Engineering",
-    "Researcher",
-    "Cut.social",
-    "Healthcare",
-    "AI",
-    "Machine Learning",
-    "Data Science",
-    "Web Development",
-    "React",
-    "Next.js",
-    "Node.js",
-    "Blog",
-    "About",
-    "Contact",
+    "Arman Radmanesh",
+    "AI agents",
+    "Agentic AI",
+    "LLM evaluation",
+    "Benchmarks",
+    "Vision-language models",
+    "Machine learning",
+    "Data science",
+    "University of Oklahoma",
   ],
+  // Titles and descriptions are left out so that each page uses its own.
   openGraph: {
-    title: "Radmanesh",
-    description: "Personal homepage of Arman Radmanesh ✨",
-    url: "https://radmanesh.vercel.app/",
-    siteName: "Radmanesh",
+    siteName: title,
     locale: "en_US",
     type: "website",
   },
@@ -70,12 +66,9 @@ export const metadata: Metadata = {
     },
   },
   twitter: {
-    title: "ArmanRadmanesh",
-    site: "ArmanRadmanesh",
+    site: "@ArmanRadmanesh",
     creator: "@ArmanRadmanesh",
-    description:
-      "My twitter account website",
-    card: "summary_large_image",
+    card: "summary",
   },
 };
 
@@ -97,7 +90,6 @@ export default function RootLayout({
           defaultTheme="system"
           disableTransitionOnChange
         >
-          <HeyAllBanner />
           <Header />
           <main className="flex-1 min-h-0">
             <MaxWidthWrapper>{children}</MaxWidthWrapper>

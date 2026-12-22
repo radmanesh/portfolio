@@ -1,13 +1,19 @@
 declare module "portfolioManager" {
+  export type ProjectGroup = "Research" | "Tools" | "Platforms";
+
   export type Project = {
     id: string;
-    url: string;
     title: string;
+    group: ProjectGroup;
     logo: LucideIcon;
     featured: boolean;
+    period: string;
+    question?: string; // the question the project tries to answer
     description: string;
+    metrics?: Metric[];
+    links?: ProjectLink[];
+    status?: string; // caveats a reader should know, e.g. "Manuscript submitted"
     tags?: string[];
-    githubUrl?: string;
   };
 
   export type NavigationItem = { name: string; href: string };
@@ -26,6 +32,13 @@ declare module "portfolioManager" {
     company: Company;
   };
 
+  export type Certification = {
+    id: string;
+    title: string;
+    issuer: string;
+    issued: string;
+  };
+
   export type Social = {
     href: string;
     title: string;
@@ -33,6 +46,8 @@ declare module "portfolioManager" {
 
   // un-exported
   type Period = { from: string; to: string };
-  type Company = { name: string; url: string };
+  type Company = { name: string; url?: string };
+  type Metric = { value: string; label: string };
+  type ProjectLink = { label: string; href: string };
   type Role = { title: string; description: string };
 }

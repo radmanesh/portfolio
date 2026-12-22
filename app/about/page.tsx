@@ -1,4 +1,4 @@
-import Link from "next/link";
+import type { Metadata } from "next";
 
 import {
   Timeline,
@@ -10,83 +10,111 @@ import {
   TimelineTime,
   TimelineTitle,
 } from "@/components/ui/timeline";
-import {
-  Section,
-  SectionSubtitle,
-  SectionTitle,
-} from "@/components/shared/section";
+import { Section, SectionTitle } from "@/components/shared/section";
+import { TechStack } from "@/components/sections/tech-stack";
 
 import ABOUT from "@/content/about";
-import { TechBadge } from "@/components/badges/tech-badge";
+
+// --------- METADATA ---------
+export const metadata: Metadata = {
+  title: "About",
+  description:
+    "Arman Radmanesh studies how to build and evaluate AI agents at the University of Oklahoma, after more than ten years as a software engineer.",
+};
 
 // --------- PAGE LAYOUT ---------
 export default function AboutPage() {
   return (
-    <Section>
-      <SectionTitle text="About me" />
-      <div className="grid grid-cols-1 gap-4">
-        <p className="text-base text-justify text-muted-foreground tracking-tight font-normal">
-          I&apos;m Arman Radmanesh — a Graduate Research Assistant and MS Data Science & Analytics student at the University of Oklahoma.
-          I build agentic AI systems, multimodal LLM pipelines, and production-grade research tools that solve complex, real-world problems.
-        </p>
-        <p className="text-base text-justify text-muted-foreground tracking-tight font-normal">
-          My work blends deep learning, computer vision, semantic retrieval, evaluation science, and full-stack engineering.
-          I develop multi-agent LLM systems, RL-based post-training loops, and multimodal evaluation frameworks. My research focuses on
-          Agent-to-Agent (A2A) orchestration for code generation and critique, vision-language pipelines for layout extraction and sketch-to-code systems,
-          semantic retrieval systems using LlamaIndex, LangChain, LangGraph, and Qwen, and automated benchmarking and evaluation frameworks.
-        </p>
-        <p className="text-base text-justify text-muted-foreground tracking-tight font-normal">
-          I also design and develop with no-code and low-code platforms such as <TechBadge tech="KNIME Analytics" />, <TechBadge tech="n8n" />,{" "}
-          <TechBadge tech="Dify" />, and others, building agentic workflows and combining them with machine learning capabilities. This lets me
-          prototype quickly and ship automation pipelines that pair visual orchestration with custom ML models and LLM agents.
-        </p>
-        <p className="text-base text-justify text-muted-foreground tracking-tight font-normal">
-          I work with <TechBadge tech="React" />, <TechBadge tech="Next.js" />, <TechBadge tech="TypeScript" />, and <TechBadge tech="Tailwind" /> for frontend development,
-          alongside <TechBadge tech="PyTorch" />, <TechBadge tech="TensorFlow" />, <TechBadge tech="LangChain" />, and various LLM frameworks for AI/ML work. Beyond code, I enjoy exploring
-          agentic system design, multimodal reasoning, distributed ML pipelines, and building research tools that turn messy datasets into clean insights.
-        </p>
-      </div>
-      <SectionSubtitle text="Education" />
-      <div className="grid grid-cols-1 gap-4 px-2">
-        <Timeline>
-          {ABOUT.education.map((item) => (
-            <TimelineItem key={item.id}>
-              <TimelineConnector />
-              <TimelineTime>
-                {`${item.period.from} - ${item.period.to}`}
-              </TimelineTime>
-              <TimelineContent>
-                <TimelineTitle>{item.institute}</TimelineTitle>
-                <TimelineDescription>{item.degree}</TimelineDescription>
-              </TimelineContent>
-            </TimelineItem>
-          ))}
-        </Timeline>
-      </div>
-      <SectionSubtitle text="Experience" />
-      <div className="grid grid-cols-1 gap-4 px-2">
+    <div className="space-y-16">
+      <Section>
+        <SectionTitle as="h1" text="About me" />
+        <div className="space-y-4 text-muted-foreground">
+          <p>
+            I study how to build AI agents and how to tell whether they work. My
+            main research project, ResponsiveBench, gives vision-language models
+            two hand-drawn sketches and measures whether the web page they write
+            holds up on a phone, a tablet and a desktop. Much of that work was
+            on the measurement itself, including checking an LLM judge against
+            human annotators.
+          </p>
+          <p>
+            I am now a Graduate Assistant at the University of Oklahoma&apos;s
+            Price College of Business, where I build agents for teaching. They
+            draft emails and suggest course updates, and an instructor approves
+            the result. I am also finishing a master&apos;s degree in Data
+            Science and Analytics, expected in May 2027.
+          </p>
+          <p>
+            Before graduate school I worked as a software engineer for more than
+            ten years, on firewall interfaces, real estate and games. I also
+            co-founded a small startup. That background is why I care about
+            tests, logs and what happens when a model gives a bad answer.
+          </p>
+        </div>
+      </Section>
+      <Section>
+        <SectionTitle text="Experience" />
         <Timeline>
           {ABOUT.experience.map((item) => (
             <TimelineItem key={item.id}>
               <TimelineConnector />
               <TimelineTime>
-                {`${item.period.from} - ${item.period.to}`}
+                {`${item.period.from} to ${item.period.to}`}
               </TimelineTime>
               <TimelineContent>
                 <TimelineTitle>{item.role.title}</TimelineTitle>
-                <TimelineLink
-                  target="_blank"
-                  href={item.company.url}
-                  referrerPolicy="no-referrer"
-                >
-                  {item.company.name}
-                </TimelineLink>
+                {item.company.url ? (
+                  <TimelineLink href={item.company.url}>
+                    {item.company.name}
+                  </TimelineLink>
+                ) : (
+                  <p className="text-sm md:text-base text-zinc-600 dark:text-zinc-400">
+                    {item.company.name}
+                  </p>
+                )}
               </TimelineContent>
               <TimelineDescription>{item.role.description}</TimelineDescription>
             </TimelineItem>
           ))}
         </Timeline>
-      </div>
-    </Section>
+      </Section>
+      <Section>
+        <SectionTitle text="Education" />
+        <Timeline>
+          {ABOUT.education.map((item) => (
+            <TimelineItem key={item.id}>
+              <TimelineConnector />
+              <TimelineTime>
+                {`${item.period.from} to ${item.period.to}`}
+              </TimelineTime>
+              <TimelineContent>
+                <TimelineTitle>{item.degree}</TimelineTitle>
+                <p className="text-sm md:text-base text-muted-foreground">
+                  {item.institute}
+                </p>
+              </TimelineContent>
+            </TimelineItem>
+          ))}
+        </Timeline>
+      </Section>
+      <Section>
+        <SectionTitle text="Certifications" />
+        <Timeline>
+          {ABOUT.certifications.map((item) => (
+            <TimelineItem key={item.id}>
+              <TimelineConnector />
+              <TimelineTime>{item.issued}</TimelineTime>
+              <TimelineContent>
+                <TimelineTitle>{item.title}</TimelineTitle>
+                <p className="text-sm md:text-base text-muted-foreground">
+                  {item.issuer}
+                </p>
+              </TimelineContent>
+            </TimelineItem>
+          ))}
+        </Timeline>
+      </Section>
+      <TechStack />
+    </div>
   );
 }

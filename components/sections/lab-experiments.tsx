@@ -12,15 +12,13 @@ export function LabExperiments() {
 
   return (
     <Section>
-      <SectionTitle text="Lab experiments" />
+      <SectionTitle text="Lab" />
       <div className="grid grid-cols-1 gap-4">
         {featuredExperiments.map((experiment) => (
           <ExperimentCard key={experiment.slug} experiment={experiment} />
         ))}
       </div>
-      <div className="flex justify-end">
-        <AnimatedLink href="/lab">View all experiments</AnimatedLink>
-      </div>
+      <AnimatedLink href="/lab">All experiments</AnimatedLink>
     </Section>
   );
 }
