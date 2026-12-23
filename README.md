@@ -36,6 +36,9 @@ npm run build
 npm run test:e2e
 ```
 
+Pull requests also run a security scan: [CodeQL](https://codeql.github.com/) checks the code, and a
+dependency review fails if the change adds a package with a serious known vulnerability.
+
 ## Analytics and cookies
 
 Visits are counted with [Vercel Web Analytics](https://vercel.com/docs/analytics), which sets no cookies.
