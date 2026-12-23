@@ -1,0 +1,37 @@
+---
+title: A Words With Friends Solver That Reads Your Screenshot
+publishedAt: 2026-12-04
+summary: It reads the board and tile rack from a picture, then shows the highest-scoring moves. It does this without a neural network.
+cover: /posts/wwf-solver.png
+tag: technical python opencv
+---
+
+My friends are about to get very suspicious of me. 👀
+
+I built a [Words With Friends solver](https://scrabble.armanradmanesh.com) that reads your board and tile rack from a screenshot, then shows you the highest-scoring moves.
+
+It's in beta. If it misreads your screenshot, tell me which tile it got wrong. I'd love to see where it trips up.
+
+## How it reads the board
+
+There is no neural network. The reader works in three steps:
+
+1. **Find the board.** The colored bonus squares sit at known places. The reader looks for blobs of those colors and finds the size, tilt and position that line them up with the real layout.
+2. **Tell tiles from empty squares.** Each square is compared with the colors of that same picture, not with fixed values. This matters more than it sounds. Under a warm lamp, an earlier version read an empty board as 168 tiles.
+3. **Read the letters.** Each letter is cut out and matched against labeled examples.
+
+Squares it is unsure about are outlined in amber, so you can fix them before solving.
+
+I tested it on 34 pictures, each one kept out of training when it was read. Most are photos of a phone screen, and screenshots have had much less testing. It got 99.4% of the squares right. The usual mistakes are letters that look alike, such as F and E, or O and Q.
+
+## How it finds the best move
+
+The search follows the method Appel and Jacobson published in 1988. It stores the dictionary as a tree of letters and only tries words that touch tiles already on the board. To find vertical moves, it flips the board and runs the same search again. My tests compare it with a slow solver that tries everything, and the two must find the same moves.
+
+## What it gets wrong
+
+The Words With Friends dictionary is proprietary, so the solver uses ENABLE1, a public-domain word list. Now and then it will miss a word the game accepts, or suggest one the game refuses.
+
+The code is [on GitHub](https://github.com/radmanesh/scrabble-bot).
+
+*First posted [on LinkedIn](https://www.linkedin.com/posts/armanradmanesh_wwf-solver-activity-7534661970642366466-YZvJ). I added the technical sections for this page.*

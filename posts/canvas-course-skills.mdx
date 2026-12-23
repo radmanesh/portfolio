@@ -1,0 +1,33 @@
+---
+title: Moving a Canvas Course to a New Semester with AI
+publishedAt: 2026-12-18
+summary: Two open-source skills that update a Canvas course for a new semester. The AI suggests each change, and the instructor decides.
+cover: /posts/canvas-course-skills.png
+tag: agentic-ai education canvas
+---
+
+I built two generic AI utilities that can move a Canvas course into a new semester, each with versions for Claude and ChatGPT. Both start with a course export, and in both, the AI suggests and the instructor decides.
+
+## canvas-syllabus-update
+
+* Updates every PDF on the course Home page through an editable Word file.
+* Moves assignment, quiz, and exam dates using the official University calendar.
+* Proposes one date per item, approved before anything is written.
+
+## canvas-semester-rollover
+
+* Moves every date in the whole course, including page text and attached documents.
+* Works from the source files and re-renders the PDFs.
+* Offers several options per date, with holidays and weekends flagged, plus a final validation pass.
+
+## Which one to use
+
+Want the syllabus and Home page documents fixed? Use the first. Have the sources and want everything moved? Use the second.
+
+The Claude and ChatGPT versions differ mainly in how approvals are grouped. For the syllabus skill, that is seven steps in Claude and three combined checkpoints in ChatGPT.
+
+Both are open source under GPL v3 [on GitHub](https://github.com/radmanesh/canvas-update-course-skills).
+
+Thank you to my advisor, Naveen Kumar, Ph.D., for his feedback, suggestions, and guidance.
+
+*First posted [on LinkedIn](https://www.linkedin.com/posts/armanradmanesh_github-radmaneshcanvas-update-course-skills-activity-7539815369402691584-SPj0).*

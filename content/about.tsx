@@ -1,107 +1,161 @@
-import { Education, Experience } from "portfolioManager";
+import { Certification, Education, Experience } from "portfolioManager";
 
 const ABOUT = {
   education: [
     {
       id: "1",
-      institute: "The University of Oklahoma",
-      period: { from: "Dec, 2024", to: "May, 2027" },
-      degree: "Masters of Science in Data Science and Analytics",
+      institute: "University of Oklahoma, Gallogly College of Engineering",
+      period: { from: "Dec 2024", to: "May 2027 (expected)" },
+      degree: "Master of Science in Data Science and Analytics",
     },
     {
       id: "2",
-      institute: "Amirkabir University of Technology",
-      period: { from: "Sep, 2004", to: "Aug, 2011" },
-      degree: "Bachelor of Science in Software Engineering",
+      institute: "Amirkabir University of Technology (Tehran Polytechnic)",
+      period: { from: "Sep 2004", to: "Jan 2012" },
+      degree: "Bachelor's in Information Technology Engineering",
     },
   ],
   experience: [
     {
       id: "1",
-      period: { from: "2024", to: "Present" },
-      company: { name: "University of Oklahoma", url: "https://www.ou.edu" },
+      period: { from: "Sep 2026", to: "Present" },
+      company: {
+        name: "University of Oklahoma, Price College of Business",
+        url: "https://www.ou.edu/price",
+      },
       role: {
-        title: "Graduate Research Assistant",
+        title: "Graduate Assistant",
         description:
-          "Develop multi-agent LLM systems, RL-based post-training loops, and multimodal evaluation frameworks. Focus on Agent-to-Agent (A2A) orchestration for code generation and critique, vision-language pipelines for layout extraction and sketch-to-code systems, semantic retrieval systems using LlamaIndex, LangChain, LangGraph, and Qwen, and automated benchmarking and evaluation frameworks.",
+          "Built a Copilot Studio agent that drafts replies to student emails from the course's own documents and leaves sending to the instructor. Built a KNIME workflow that uses an LLM to extract water use from the sustainability reports of 20 companies.",
       },
     },
     {
       id: "2",
-      period: { to: "Feb 2025", from: "Aug 2022" },
-      company: { name: "New School for Social Research", url: "https://cut.social" },
+      period: { from: "Dec 2025", to: "May 2026" },
+      company: {
+        name: "University of Oklahoma, Gallogly College of Engineering",
+        url: "https://www.ou.edu/coe",
+      },
       role: {
-        title: "Volunteer Developer/Researcher",
+        title: "Graduate Teaching Assistant, Algorithm Analysis",
         description:
-          "Building two research platforms: Cut (Lens) for psychological and behavioral studies, and Jamasp for wearables data collection to analysis.",
+          "Graded proofs, complexity analyses and algorithm design exercises, with feedback on correctness and rigor.",
       },
     },
     {
       id: "3",
-      period: { to: "2024", from: "2018" },
-      company: { name: "Freelance", url: "" },
+      period: { from: "Sep 2025", to: "Sep 2026" },
+      company: {
+        name: "University of Oklahoma, School of Computer Science",
+        url: "https://www.ou.edu/coe/cs",
+      },
       role: {
-        title: "Software and Web Developer",
+        title: "Graduate Research Assistant",
         description:
-          "Delivered a wide range of web apps using Java, React, PHP, static sites, and GCP—across greenfield builds and modernizations.",
+          "Led research on ResponsiveBench, which tests whether multimodal models can turn hand-drawn sketches into responsive, accessible web pages. Designed the evaluation pipeline, checked its LLM judge against human annotators, and ran SFT and GRPO experiments on an 8B Qwen vision-language model with layout similarity as the reward.",
       },
     },
     {
       id: "4",
-      period: { to: "2018", from: "2016" },
+      period: { from: "Dec 2024", to: "Dec 2025" },
       company: {
-        name: "BongaMonga®",
-        url: "https://bongamonga.ir",
+        name: "University of Oklahoma, Gallogly College of Engineering",
+        url: "https://www.ou.edu/coe",
       },
       role: {
-        title: "Software Engineer",
+        title: "Graduate Research Assistant",
         description:
-          "Built a web/mobile real‑estate platform for listings, search, and rentals.",
+          "Built a faculty and student matching system that imports survey responses, keeps versioned profiles, and explains each recommendation. Administrators review every match.",
       },
     },
     {
       id: "5",
-      period: { to: "2016", from: "2015" },
-      company: { name: "WhiteOx", url: "" },
+      period: { from: "Aug 2022", to: "Feb 2025" },
+      company: { name: "The New School", url: "https://www.cut.social" },
       role: {
-        title: "Software Engineer",
+        title: "Volunteer Developer and Researcher",
         description:
-          "Worked on building a platform for online multi-player card games.",
+          "Worked on two research platforms: Lens (formerly Cut), for behavioral studies, and Jamasp, for studies that use wearable devices.",
       },
     },
     {
       id: "6",
-      company: { name: "Ratnic", url: "https://ratnic.se/" },
-      period: { to: "2015", from: "2014" },
+      period: { from: "Jan 2018", to: "Jan 2024" },
+      company: { name: "Freelance" },
       role: {
-        title: "Software Engineer/Co-Founder",
+        title: "Web Developer",
         description:
-          "Developed a social platform with quiz‑driven engagement and rewards.",
+          "Built web applications for clients, including a private social gaming app on a cloud platform with Scala and Play Framework.",
       },
     },
     {
       id: "7",
-      company: { name: "IRS", url: "" },
-      period: { to: "2014", from: "2013" },
+      period: { from: "Jan 2016", to: "Jan 2018" },
+      company: { name: "BongaMonga", url: "https://bongamonga.ir" },
       role: {
-        title: "Software Engineer",
+        title: "Senior Software Engineer",
         description:
-          "Designed and developed the front‑end for Clonet, a firewall appliance solution.",
+          "Designed and built a real estate web application that connects buyers and renters directly with owners.",
       },
     },
     {
       id: "8",
-      company: { name: "ICT Research institute", url: "https://en.itrc.ac.ir/" },
-      period: { to: "2013", from: "2012" },
+      period: { from: "2015", to: "2016" },
+      company: { name: "WhiteOx" },
       role: {
-        title: "Research Engineer/Developer",
+        title: "Software Engineer",
+        description: "Worked on a platform for online multiplayer card games.",
+      },
+    },
+    {
+      id: "9",
+      period: { from: "Oct 2014", to: "Dec 2015" },
+      company: { name: "Ratnic", url: "https://ratnic.se/" },
+      role: {
+        title: "Co-Founder",
         description:
-          "Developed a knowledge management platform for automated network attack reporting using OWL ontologies and logic reasoning.",
+          "Co-founded a startup of three engineers and built its web quiz platform with Play Framework.",
+      },
+    },
+    {
+      id: "10",
+      period: { from: "Aug 2013", to: "Oct 2014" },
+      company: { name: "TelecomAVA Group (TAG)" },
+      role: {
+        title: "Software Engineer",
+        description:
+          "Built the web interface for Clonet, a firewall appliance running on FreeBSD, for viewing and editing its status and configuration.",
+      },
+    },
+    {
+      id: "11",
+      period: { from: "Jan 2012", to: "Feb 2013" },
+      company: { name: "ICT Research Institute", url: "https://en.itrc.ac.ir/" },
+      role: {
+        title: "Research and Development Engineer",
+        description:
+          "Developed an OWL ontology of network attacks and an automated reporting system driven by it.",
       },
     },
   ],
-} satisfies
-  | Record<"education", Education[]>
-  | Record<"experience", Experience[]>;
+  certifications: [
+    {
+      id: "1",
+      title: "Agentic AI MOOC, Fall 2025 (Mastery Tier)",
+      issuer: "UC Berkeley Center for Responsible, Decentralized Intelligence",
+      issued: "Feb 2026",
+    },
+    {
+      id: "2",
+      title: "Computational Neuroscience",
+      issuer: "University of Washington",
+      issued: "Feb 2026",
+    },
+  ],
+} satisfies {
+  education: Education[];
+  experience: Experience[];
+  certifications: Certification[];
+};
 
 export default ABOUT;

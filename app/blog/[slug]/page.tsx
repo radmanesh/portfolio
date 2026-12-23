@@ -6,6 +6,7 @@ import { ArrowLeft } from "lucide-react";
 import { notFound } from "next/navigation";
 import { getMDXComponent } from "next-contentlayer2/hooks";
 
+import { SITE_URL } from "@/lib/site";
 import { allPosts } from "contentlayer/generated";
 import { mdxComponents } from "@/components/shared/mdx-components";
 
@@ -30,14 +31,13 @@ export async function generateMetadata({ params }: PostPageProps) {
   return {
     title: post.title,
     description: post.summary,
-    keywords: ["Radmanesh", "Blog", post.tag],
+    keywords: ["Arman Radmanesh", "Blog", post.tag],
     openGraph: {
       title: post.title,
       description: post.summary,
-      // todo - use env variable for the url
-      url: "https://radmanesh.vercel.app/blog/" + slug,
+      url: `${SITE_URL}/blog/${slug}`,
       images: [post.cover],
-      siteName: "Radmanesh",
+      siteName: "Arman Radmanesh",
     },
     twitter: {
       title: post.title,
@@ -59,10 +59,11 @@ export default async function PostPage({ params }: Readonly<PostPageProps>) {
 
   const MDXContent = getMDXComponent(post.body.code);
   return (
-    <article className="mx-auto flex w-full flex-1 flex-col gap-6 px-4 pt-4 md:px-7 md-pt-6 max-w-3xl">
+    <article className="mx-auto flex w-full flex-1 flex-col gap-6 px-4 pt-4 md:px-7 max-w-3xl">
       <div className="flex justify-start">
         <Link
           href="/blog"
+          aria-label="Back to all posts"
           className="p-2 border border-border rounded-full bg-zinc-50/80 dark:bg-zinc-900/80 hover:bg-zinc-100 dark:hover:bg-zinc-800 hover:text-accent-foreground"
         >
           <ArrowLeft className="h-4 w-4" />
@@ -73,23 +74,21 @@ export default async function PostPage({ params }: Readonly<PostPageProps>) {
           width={640}
           height={320}
           src={post.cover}
-          alt={`${post.title}'s cover image`}
+          alt=""
+          loading="eager"
           className="rounded-lg w-full shadow-xs shadow-stone-900 dark:shadow-stone-700"
         />
         <div className="space-y-1 text-center tracking-tight">
           <h1 className="font-bold text-2xl md:text-3xl">{post.title}</h1>
-          <h2 className="text-muted-foreground font-semibold text-base md:text-lg">
+          <p className="text-muted-foreground font-semibold text-base md:text-lg">
             {post.summary}
-          </h2>
-          <div className="flex items-center justify-center gap-2 text-xs text-foreground/50 md:text-sm uppercase">
+          </p>
+          <div className="flex items-center justify-center gap-2 text-xs text-muted-foreground md:text-sm uppercase">
             <time dateTime={post.publishedAt}>
               {format(post.publishedAt, "LLL dd, yyyy")}
             </time>
             <span>&#x2022;</span>
-            <span>
-              {`${post.readingTime} ${post.readingTime === 1 ? "min" : "mins"}`}{" "}
-              read
-            </span>
+            <span>{post.readingTime} min read</span>
           </div>
         </div>
       </div>

@@ -1,5 +1,5 @@
 import PROJECTS from "@/content/projects";
-import { ProjectCard } from "@/components/shared/project-card";
+import { ProjectRow } from "@/components/shared/project-row";
 import { AnimatedLink } from "@/components/shared/animated-link";
 import { Section, SectionTitle } from "@/components/shared/section";
 
@@ -7,15 +7,15 @@ import { Section, SectionTitle } from "@/components/shared/section";
 export function FeaturedProjects() {
   return (
     <Section>
-      <SectionTitle text="Featured projects" />
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <SectionTitle text="Selected work" />
+      <div>
         {PROJECTS.filter((p) => p.featured).map((project) => (
-          <ProjectCard key={project.id} project={project} />
+          <ProjectRow key={project.id} project={project} />
         ))}
       </div>
-      <div className="flex justify-end">
-        <AnimatedLink href="/projects">View all projects</AnimatedLink>
-      </div>
+      <AnimatedLink href="/projects">
+        All {PROJECTS.length} projects
+      </AnimatedLink>
     </Section>
   );
 }

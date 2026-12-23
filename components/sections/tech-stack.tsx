@@ -1,64 +1,51 @@
-import { Section, SectionTitle, SectionSubtitle } from "@/components/shared/section";
+import { Section, SectionTitle } from "@/components/shared/section";
 import { TechBadge } from "@/components/badges/tech-badge";
+
+// --------- CONTENT ---------
+const TECH_STACK = {
+  "AI and machine learning": [
+    "PyTorch",
+    "Hugging Face",
+    "vLLM",
+    "LangGraph",
+    "LlamaIndex",
+    "Copilot Studio",
+    "KNIME",
+  ],
+  Languages: ["Python", "TypeScript", "Java", "Scala", "SQL", "R"],
+  "Web and infrastructure": [
+    "FastAPI",
+    "React",
+    "Next.js",
+    "Docker",
+    "Google Cloud",
+    "Firebase",
+    "Playwright",
+  ],
+};
 
 // --------- COMPONENT ---------
 export function TechStack() {
-  const techStack = {
-    "AI & ML": [
-      "PyTorch",
-      "TensorFlow",
-      "LangChain",
-      "LangGraph",
-      "LlamaIndex",
-      "Qwen",
-      "Vision-LLMs",
-      "RLHF methods",
-    ],
-    "Backend & Infrastructure": [
-      "Node.js",
-      "Express",
-      "Python APIs",
-      "Docker",
-      "GCP (Cloud Run, Vertex AI)",
-      "Lambda Labs GPU",
-      "OSCER SLURM",
-      "Delta AI",
-      "WandB",
-      "Phoenix Arize",
-    ],
-    Frontend: [
-      "Next.js",
-      "React",
-      "TypeScript",
-      "Tailwind",
-      "CSS",
-      "Responsive Design",
-    ],
-    Databases: [
-      "MongoDB",
-      "PostgreSQL",
-      "ChromaDB",
-      "Redis",
-      "Firestore",
-    ],
-  };
-
   return (
     <Section>
-      <SectionTitle text="Tech Stack" />
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-        {Object.entries(techStack).map(([category, technologies]) => (
-          <div key={category} className="space-y-3">
-            <SectionSubtitle text={category} />
-            <div className="flex flex-wrap gap-2">
+      <SectionTitle text="Tools I use" />
+      <dl className="space-y-4">
+        {Object.entries(TECH_STACK).map(([category, technologies]) => (
+          <div
+            key={category}
+            className="grid gap-x-6 gap-y-2 md:grid-cols-[9rem_1fr]"
+          >
+            <dt className="font-mono text-xs leading-6 text-muted-foreground">
+              {category}
+            </dt>
+            <dd className="flex flex-wrap gap-2">
               {technologies.map((tech) => (
                 <TechBadge key={tech} tech={tech} />
               ))}
-            </div>
+            </dd>
           </div>
         ))}
-      </div>
+      </dl>
     </Section>
   );
 }
-

@@ -6,7 +6,7 @@ type SectionProps = ComponentProps<"section">;
 
 function Section({ children, ...props }: SectionProps) {
   return (
-    <section {...props} className="space-y-8 tracking-tight font-light">
+    <section {...props} className="space-y-8 tracking-tight">
       {children}
     </section>
   );
@@ -15,40 +15,28 @@ function Section({ children, ...props }: SectionProps) {
 // --------- SECTION TITLE COMPONENT ---------
 interface SectionTitleProps extends ComponentProps<"h2"> {
   text: string;
+  as?: "h1" | "h2"; // use "h1" for the title of a page
 }
 
-function SectionTitle({ text, className, ...props }: SectionTitleProps) {
+function SectionTitle({
+  text,
+  as: Heading = "h2",
+  className,
+  ...props
+}: SectionTitleProps) {
   return (
-    <h2
+    <Heading
       {...props}
       className={cn(
-        "font-bold text-xl md:text-2xl underline decoration-1 decoration-wavy underline-offset-8",
+        "font-display font-bold tracking-tight",
+        Heading === "h1" ? "text-3xl md:text-4xl" : "text-xl md:text-2xl",
         className
       )}
     >
       {text}
-    </h2>
-  );
-}
-
-// --------- SECTION SUBTITLE COMPONENT ---------
-interface SectionSubtitleProps extends ComponentProps<"p"> {
-  text: string;
-}
-
-function SectionSubtitle({ text, className, ...props }: SectionSubtitleProps) {
-  return (
-    <p
-      {...props}
-      className={cn(
-        "text-lg md:text-xl font-medium",
-        className
-      )}
-    >
-      {text}
-    </p>
+    </Heading>
   );
 }
 
 // --------- EXPORTS ---------
-export { Section, SectionTitle, SectionSubtitle };
+export { Section, SectionTitle };

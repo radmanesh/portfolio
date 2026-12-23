@@ -1,19 +1,17 @@
-import { About } from "@/components/sections/about";
+import { Now } from "@/components/sections/now";
 import { Socials } from "@/components/sections/socials";
 import { Headline } from "@/components/sections/headline";
 import { BlogPosts } from "@/components/sections/blog-posts";
 import { FeaturedProjects } from "@/components/sections/featured-projects";
 import { LabExperiments } from "@/components/sections/lab-experiments";
-import { TechStack } from "@/components/sections/tech-stack";
 
 // --------- PAGE ---------
 export default function HomePage() {
   return (
     <div className="space-y-16">
       <Headline />
-      <About />
       <FeaturedProjects />
-      <TechStack />
+      <Now />
       <BlogPosts />
       <LabExperiments />
       <Socials />

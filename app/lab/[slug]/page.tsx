@@ -33,7 +33,7 @@ export default async function LabExperimentPage({ params }: Readonly<LabPageProp
 
   return (
     <Section>
-      <SectionTitle text={title} />
+      <SectionTitle as="h1" text={title} />
       <Component />
     </Section>
   );

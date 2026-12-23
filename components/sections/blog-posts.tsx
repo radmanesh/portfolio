@@ -8,7 +8,7 @@ import { Section, SectionTitle } from "@/components/shared/section";
 export function BlogPosts() {
   return (
     <Section>
-      <SectionTitle text="Blog posts" />
+      <SectionTitle text="Writing" />
       <div className="grid grid-cols-1 gap-4">
         {allPosts
           .sort((a, b) =>
@@ -16,11 +16,9 @@ export function BlogPosts() {
           )
           .map((post) => (
             <PostCard post={post} key={post._id} />
-          )).slice(0, 5)}
+          )).slice(0, 3)}
       </div>
-      <div className="flex justify-end">
-        <AnimatedLink href="/blog">View all posts</AnimatedLink>
-      </div>
+      <AnimatedLink href="/blog">All posts</AnimatedLink>
     </Section>
   );
 }
