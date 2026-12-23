@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Figtree, Karla, DM_Mono } from "next/font/google";
+import { Analytics } from "@vercel/analytics/next";
 
 import "./globals.css";
 import { Header } from "@/components/layout/header";
@@ -96,6 +97,7 @@ export default function RootLayout({
           </main>
           <Footer />
         </ThemeProvider>
+        <Analytics />
       </body>
     </html>
   );
