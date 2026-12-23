@@ -13,6 +13,14 @@ const nextConfig: NextConfig = {
   turbopack: {
     root: projectRoot,
   },
+  // Old CV links that were shared before the file got a stable name.
+  async redirects() {
+    return ["Arman_Radmanesh_CV_2026_Nov.pdf", "radmanesh-resume.pdf"].map((file) => ({
+      source: `/docs/${file}`,
+      destination: "/docs/Arman_Radmanesh_CV.pdf",
+      permanent: true,
+    }));
+  },
 };
 
 export default withContentlayer(nextConfig);

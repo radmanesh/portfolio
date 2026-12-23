@@ -86,7 +86,7 @@ const PROJECTS: Project[] = [
     description:
       "Jamasp manages participants, connects to their Fitbit accounts, collects sensor data on a schedule and shows it in dashboards. Built as a volunteer with The New School.",
     metrics: [{ value: "41", label: "participants in the feasibility study" }],
-    status: "Manuscript submitted",
+    status: "Preprint, under review",
     links: [{ label: "Website", href: "https://jamasp.app/" }],
     tags: ["React", "Firebase", "BigQuery", "Fitbit Web API"],
   },

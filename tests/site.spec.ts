@@ -49,3 +49,24 @@ test.describe("cookie settings", () => {
     await expect(page.getByRole("button", { name: "Cookie settings" })).toHaveCount(0);
   });
 });
+
+test.describe("resume", () => {
+  const resume = "/docs/Arman_Radmanesh_CV.pdf";
+
+  test("the home page button points to a PDF", async ({ page, request }) => {
+    await page.goto("/");
+    const link = page.getByRole("link", { name: "Resume (PDF)" });
+    await expect(link).toHaveAttribute("href", resume);
+    const response = await request.get(resume);
+    expect(response.status()).toBe(200);
+    expect(response.headers()["content-type"]).toContain("application/pdf");
+  });
+
+  for (const old of ["Arman_Radmanesh_CV_2026_Nov.pdf", "radmanesh-resume.pdf"]) {
+    test(`${old} redirects to the current one`, async ({ request }) => {
+      const response = await request.get(`/docs/${old}`, { maxRedirects: 0 });
+      expect(response.status()).toBe(308);
+      expect(response.headers()["location"]).toBe(resume);
+    });
+  }
+});
