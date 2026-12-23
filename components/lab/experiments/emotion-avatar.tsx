@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, useRef, useSyncExternalStore } from "react";
+import { MAX_MESSAGE_LENGTH } from "@/lib/emotion-limits";
 import { useEmotionAPI } from "@/lib/hooks/use-emotion-api";
 
 // Minimal Web Speech API typings (not in lib.dom for all browsers)
@@ -227,7 +228,7 @@ export default function EmotionAvatar() {
       case "calm":
         return "Chill vibes.";
       case "fearful":
-        return "That sounds scary—I'm here.";
+        return "That sounds scary. I'm here.";
       default:
         return "Got it.";
     }
@@ -253,7 +254,7 @@ export default function EmotionAvatar() {
   };
 
   const processText = async (text: string) => {
-    const clean = text.trim();
+    const clean = text.trim().slice(0, MAX_MESSAGE_LENGTH);
     if (!clean || loading) return;
 
     setMessages((m) => [...m, { role: "user", text: clean }]);
@@ -432,6 +433,9 @@ export default function EmotionAvatar() {
           Use AI Analysis
         </label>
       </div>
+      <p className="text-xs text-muted-foreground">
+        With AI analysis on, your messages are sent to OpenAI to work out a reply. Turn it off to keep the analysis in your browser.
+      </p>
 
       {error && (
         <div className="text-sm text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-900/20 p-2 rounded border">
@@ -451,6 +455,8 @@ export default function EmotionAvatar() {
               onChange={(e) => setInput(e.target.value)}
               onKeyDown={onKeyDown}
               disabled={loading}
+              maxLength={MAX_MESSAGE_LENGTH}
+              aria-label="Message to the avatar"
               className="flex-1 rounded-md border border-zinc-200 dark:border-zinc-700 bg-background px-3 py-2 outline-none disabled:opacity-50"
               placeholder="Say something like: 'Awesome!!' or 'Wait, what?'"
             />
@@ -500,6 +506,7 @@ export default function EmotionAvatar() {
 
       {/* Status box below prompt and avatar */}
       <div
+        data-dynamic-colour
         className="relative rounded-lg border overflow-hidden"
         style={{ backgroundColor: "transparent", color: textColor, borderColor: pal.accent }}
       >

@@ -1,5 +1,7 @@
 import { useState, useCallback } from "react";
 
+import { MAX_HISTORY } from "@/lib/emotion-limits";
+
 type Emotion = "neutral" | "happy" | "puzzled" | "excited" | "annoyed" | "sad" | "surprised" | "angry" | "bored" | "calm" | "fearful";
 type Gesture = "none" | "nod" | "eyeroll" | "shake" | "tiltBack" | "eyesWide" | "leanIn" | "tiltSide";
 
@@ -31,7 +33,7 @@ export function useEmotionAPI() {
         },
         body: JSON.stringify({
           message,
-          conversationHistory
+          conversationHistory: conversationHistory.slice(-MAX_HISTORY),
         }),
       });
 
