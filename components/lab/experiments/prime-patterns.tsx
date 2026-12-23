@@ -472,7 +472,7 @@ export default function PrimePatterns() {
             onClick={() => setTouchMode("pan")}
             className={`px-3 py-1 rounded border text-sm ${
               touchMode === "pan"
-                ? "bg-blue-500 text-white border-blue-500"
+                ? "bg-blue-600 text-white border-blue-600"
                 : "border-zinc-200 dark:border-zinc-700 bg-background hover:bg-zinc-50 dark:hover:bg-zinc-800"
             }`}
           >
@@ -482,7 +482,7 @@ export default function PrimePatterns() {
             onClick={() => setTouchMode("zoom")}
             className={`px-3 py-1 rounded border text-sm ${
               touchMode === "zoom"
-                ? "bg-blue-500 text-white border-blue-500"
+                ? "bg-blue-600 text-white border-blue-600"
                 : "border-zinc-200 dark:border-zinc-700 bg-background hover:bg-zinc-50 dark:hover:bg-zinc-800"
             }`}
           >

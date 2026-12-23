@@ -428,7 +428,7 @@ export default function ConwaysGameOfLife() {
             onClick={toggleMode}
             className={`px-4 py-2 rounded-md border text-sm font-medium ${
               mode === "design"
-                ? "bg-blue-500 text-white border-blue-500"
+                ? "bg-blue-600 text-white border-blue-600"
                 : "border-zinc-200 dark:border-zinc-700 bg-background hover:bg-zinc-50 dark:hover:bg-zinc-800"
             }`}
           >
