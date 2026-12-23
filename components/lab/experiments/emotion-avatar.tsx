@@ -61,7 +61,8 @@ type Emotion =
   | "calm"
   | "fearful";
 type Gesture = "none" | "nod" | "eyeroll" | "shake" | "tiltBack" | "eyesWide" | "leanIn" | "tiltSide";
-type Msg = { role: "user" | "agent"; text: string };
+// `local` marks messages from while AI analysis was off. They must never leave the browser.
+type Msg = { role: "user" | "agent"; text: string; local?: boolean };
 
 // Shared lexical lists for heuristic emotion + confidence estimation
 const WORD_LISTS = {
@@ -257,7 +258,7 @@ export default function EmotionAvatar() {
     const clean = text.trim().slice(0, MAX_MESSAGE_LENGTH);
     if (!clean || loading) return;
 
-    setMessages((m) => [...m, { role: "user", text: clean }]);
+    setMessages((m) => [...m, { role: "user", text: clean, local: !useAI }]);
     setInput("");
 
     let emo: Emotion;
@@ -266,7 +267,7 @@ export default function EmotionAvatar() {
     let botResponse: string;
 
     if (useAI) {
-      const result = await analyzeEmotion(clean, messages);
+      const result = await analyzeEmotion(clean, messages.filter((m) => !m.local));
       if (result) {
         emo = result.emotion;
         botResponse = result.response;
@@ -295,10 +296,16 @@ export default function EmotionAvatar() {
   setTimeout(() => setGesture("none"), gestureDuration);
 
     setTimeout(() => {
-      setMessages((m) => [...m, { role: "agent", text: botResponse }]);
+      setMessages((m) => [...m, { role: "agent", text: botResponse, local: !useAI }]);
       speak(botResponse);
     }, 240);
   };
+
+  // The recognizer outlives renders, so it must always reach the current settings and history.
+  const processTextRef = useRef(processText);
+  useEffect(() => {
+    processTextRef.current = processText;
+  });
 
   const send = async () => {
     initializeSpeech(); // Initialize speech on user interaction
@@ -336,7 +343,7 @@ export default function EmotionAvatar() {
             rec.stop();
           } catch {}
           setListening(false);
-          processText(transcript);
+          processTextRef.current(transcript);
         }
       };
       recognitionRef.current = rec;
