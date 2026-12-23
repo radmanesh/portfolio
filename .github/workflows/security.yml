@@ -42,7 +42,30 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      # Fails only on vulnerable packages the pull request adds, not on existing ones.
-      - uses: actions/dependency-review-action@v5
+      - uses: actions/checkout@v7
         with:
-          fail-on-severity: high
+          persist-credentials: false
+          # The merge commit and its first parent, the target branch.
+          fetch-depth: 2
+      - name: Fail on serious known vulnerabilities that this change adds
+        run: |
+          advisories() {
+            # npm audit exits with 1 when it finds anything, so check its report instead.
+            (cd "$1" && npm audit --package-lock-only --json || true) |
+              jq -er 'if .vulnerabilities then "ok", (.vulnerabilities[].via[] | objects
+                | select(.severity == "high" or .severity == "critical") | "\(.name) \(.url)")
+                else error("npm audit failed") end' | sort -u
+          }
+          mkdir "$RUNNER_TEMP/base"
+          git show HEAD^1:package.json > "$RUNNER_TEMP/base/package.json"
+          git show HEAD^1:package-lock.json > "$RUNNER_TEMP/base/package-lock.json"
+          advisories "$RUNNER_TEMP/base" > "$RUNNER_TEMP/before.txt"
+          advisories . > "$RUNNER_TEMP/after.txt"
+          echo "Already on the target branch:"
+          cat "$RUNNER_TEMP/before.txt"
+          new=$(comm -13 "$RUNNER_TEMP/before.txt" "$RUNNER_TEMP/after.txt")
+          if [ -n "$new" ]; then
+            echo "::error::This change adds serious known vulnerabilities"
+            echo "$new"
+            exit 1
+          fi
