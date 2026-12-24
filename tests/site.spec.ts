@@ -68,6 +68,14 @@ test.describe("consent", () => {
         .map((entry) => [entry[1], (entry[2] as { analytics_storage?: string }).analytics_storage]),
     );
 
+  /** The queued Google commands, once GA4 is configured, which happens a moment after consent. */
+  async function configuredOrder(page: Page) {
+    const names = () =>
+      page.evaluate(() => (window.dataLayer ?? []).map((entry) => (entry as ArrayLike<unknown>)[0]));
+    await expect.poll(names).toContain("config");
+    return names();
+  }
+
   test("nothing is loaded or stored before a choice", async ({ page, context }) => {
     const urls = outsideRequests(page);
     for (const path of paths) {
@@ -88,14 +96,14 @@ test.describe("consent", () => {
     await expect.poll(() => [...urls].sort()).toEqual([...trackers].sort());
     expect(await consentCommands(page)).toEqual([["default", "denied"], ["update", "granted"]]);
     // The update has to be queued before GA4 is configured, or its first hit counts as refused.
-    const order = await page.evaluate(() => (window.dataLayer ?? []).map((entry) => (entry as ArrayLike<unknown>)[0]));
+    const order = await configuredOrder(page);
     expect(order.indexOf("config")).toBeGreaterThan(order.lastIndexOf("consent"));
 
     urls.length = 0;
     await page.goto("/about");
     await expect.poll(() => [...urls].sort()).toEqual([...trackers].sort());
     await expect(banner(page)).toBeHidden();
-    const order2 = await page.evaluate(() => (window.dataLayer ?? []).map((entry) => (entry as ArrayLike<unknown>)[0]));
+    const order2 = await configuredOrder(page);
     expect(order2.indexOf("config")).toBeGreaterThan(order2.lastIndexOf("consent"));
   });
 
