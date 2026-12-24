@@ -22,8 +22,9 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run lint
-      # The build also generates the types that tsc needs.
-      - run: npm run build
+      # The build also generates the types that tsc needs. Its made-up analytics IDs turn the
+      # consent banner on, so that the tests cover it.
+      - run: npm run build:test
       - run: npx tsc --noEmit
       - run: npx playwright install --with-deps chromium
       - run: npm run test:e2e

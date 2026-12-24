@@ -2,19 +2,15 @@
 
 import { useSyncExternalStore } from "react";
 
-declare global {
-  interface Window {
-    Cookiebot?: { renew?: () => void };
-  }
-}
+import { CONSENT_READY_EVENT } from "@/lib/consent";
 
 const subscribe = (onChange: () => void) => {
-  window.addEventListener("CookiebotOnLoad", onChange);
-  return () => window.removeEventListener("CookiebotOnLoad", onChange);
+  window.addEventListener(CONSENT_READY_EVENT, onChange);
+  return () => window.removeEventListener(CONSENT_READY_EVENT, onChange);
 };
-const isReady = () => typeof window.Cookiebot?.renew === "function";
+const isReady = () => Boolean(window.silktideConsentManager?.getInstance());
 
-/** Reopens the consent banner. Hidden when Cookiebot is absent or blocked. */
+/** Reopens the consent choices. Hidden when the site has no consent banner. */
 export function CookieSettings() {
   const ready = useSyncExternalStore(subscribe, isReady, () => false);
   if (!ready) return null;
@@ -22,7 +18,7 @@ export function CookieSettings() {
   return (
     <button
       type="button"
-      onClick={() => window.Cookiebot?.renew?.()}
+      onClick={() => window.silktideConsentManager?.getInstance()?.toggleModal(true)}
       className="cursor-pointer underline decoration-highlight underline-offset-4 hover:text-highlight"
     >
       Cookie settings

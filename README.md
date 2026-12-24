@@ -32,7 +32,7 @@ The browser tests run against a production build and need no API keys:
 
 ```sh
 npx playwright install chromium
-npm run build
+npm run build:test
 npm run test:e2e
 ```
 
@@ -42,8 +42,19 @@ dependency review fails if the change adds a package with a serious known vulner
 ## Analytics and cookies
 
 Visits are counted with [Vercel Web Analytics](https://vercel.com/docs/analytics), which sets no cookies.
-[Cookiebot](https://www.cookiebot.com/) shows the consent banner in production builds. Its automatic
-blocking is off, so any script you add that sets non-essential cookies must wait for consent itself.
+
+Google Analytics 4 and Microsoft Clarity are optional. Each is switched on by an environment variable,
+and is loaded only after a visitor accepts it in the consent banner:
+
+```bash
+NEXT_PUBLIC_GA_MEASUREMENT_ID=G-XXXXXXXXXX
+NEXT_PUBLIC_CLARITY_PROJECT_ID=xxxxxxxxxx
+```
+
+With neither set, the site has no banner, because there is nothing to ask about. The banner is
+[Silktide Consent Manager](https://github.com/silktide/consent-manager), copied into
+`public/vendor/silktide/`. It loads only what `components/shared/consent-manager.tsx` lists, so any other
+script that sets non-essential cookies has to be added there.
 
 ## How to use
 
