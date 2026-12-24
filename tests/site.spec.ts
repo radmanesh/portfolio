@@ -149,4 +149,68 @@ test.describe("consent", () => {
     await expect(settings).toBeHidden();
     await expect(link).toBeFocused();
   });
+
+  test("a blocked banner script leaves no dead settings link", async ({ page }) => {
+    await page.route("**/vendor/silktide/silktide-consent-manager.js", (route) => route.abort());
+    const urls = outsideRequests(page);
+    await page.goto("/");
+    await page.waitForLoadState("networkidle");
+    await expect(page.getByRole("button", { name: "Cookie settings" })).toHaveCount(0);
+    await expect(banner(page)).toHaveCount(0);
+    expect(urls).toEqual([]);
+  });
+
+  test("withdrawing consent in one tab unloads the trackers in another", async ({ page, context }) => {
+    await page.goto("/");
+    await banner(page).getByRole("button", { name: "Accept analytics" }).click();
+    const other = await context.newPage();
+    await other.goto("/about");
+    await expect.poll(() => other.evaluate(() => (window.dataLayer ?? []).length)).toBeGreaterThan(2);
+
+    const reloaded = other.waitForEvent("load");
+    await page.getByRole("button", { name: "Cookie settings" }).click();
+    const settings = page.getByRole("dialog", { name: "Cookie settings" });
+    await settings.getByRole("group", { name: "Analytics" }).locator("label").click();
+    await settings.getByRole("button", { name: /save/i }).click();
+    await reloaded;
+
+    const urls = outsideRequests(other);
+    await other.waitForLoadState("networkidle");
+    expect(await consentCommands(other)).toEqual([["default", "denied"], ["update", "denied"]]);
+    expect(urls).toEqual([]);
+  });
+
+  test("the settings window keeps the scroll position", async ({ page }) => {
+    await page.goto("/blog/wwf-solver");
+    await banner(page).getByRole("button", { name: "Reject analytics" }).click();
+    const link = page.getByRole("button", { name: "Cookie settings" });
+    await link.scrollIntoViewIfNeeded();
+    const before = await page.evaluate(() => window.scrollY);
+    expect(before).toBeGreaterThan(500);
+
+    await link.click();
+    const settings = page.getByRole("dialog", { name: "Cookie settings" });
+    await expect(settings).toBeVisible();
+    expect(await page.evaluate(() => document.body.getBoundingClientRect().top)).toBeCloseTo(-before, 0);
+    // Safari does not focus a clicked button, so nothing scrolls the link back into view there.
+    await page.evaluate(() => (document.activeElement as HTMLElement).blur());
+    await settings.getByRole("button", { name: /save/i }).click();
+    await expect(settings).toBeHidden();
+    expect(await page.evaluate(() => window.scrollY)).toBe(before);
+  });
+
+  test.describe("on a phone", () => {
+    test.use({ viewport: { width: 390, height: 800 } });
+
+    test("the menu opens above the banner", async ({ page }) => {
+      await page.goto("/");
+      await expect(banner(page)).toBeVisible();
+      await page.getByRole("button", { name: "Open menu" }).click();
+      const menu = page.getByRole("dialog", { name: "Menu" });
+      for (const name of ["About", "Blog", "Projects", "Lab"]) {
+        // A click fails if the banner still covers the link.
+        await menu.getByRole("link", { name, exact: true }).click({ trial: true });
+      }
+    });
+  });
 });

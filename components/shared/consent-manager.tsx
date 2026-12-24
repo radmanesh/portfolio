@@ -10,8 +10,26 @@ const services = [GA_ID && "Google Analytics", CLARITY_ID && "Microsoft Clarity"
 const clarityNote = CLARITY_ID ? " Clarity also records clicks and scrolling." : "";
 const description = `<p>With your consent, this site uses ${services} to see how visitors use it.${clarityNote} Nothing is loaded unless you accept.</p>`;
 
+const ANALYTICS_KEY = "stcm.consent.analytics";
+
 let started = false;
 let configured = false;
+let granted = false;
+let scrollY = 0;
+let pinned = false;
+
+/** Consent can be withdrawn in another tab, which this page only learns about from storage. */
+function reloadIfWithdrawn() {
+  if (!granted) return;
+  let stored: string | null = null;
+  try {
+    stored = localStorage.getItem(ANALYTICS_KEY);
+  } catch {
+    // Storage is unavailable, so there is no choice to keep honouring.
+  }
+  // A reload is the only way to unload the trackers.
+  if (stored !== "true") location.reload();
+}
 
 function deleteTrackingCookies() {
   const labels = location.hostname.split(".");
@@ -26,6 +44,7 @@ function deleteTrackingCookies() {
 }
 
 function onAccept() {
+  granted = true;
   // Later, so that the "granted" update Silktide sends is queued before the first GA4 hit.
   setTimeout(() => {
     if (GA_ID && !configured) {
@@ -90,6 +109,17 @@ function start() {
       },
     ],
     prompt: { position: "bottomRight" },
+    onPreferencesOpen: () => {
+      pinned = true;
+      document.body.style.top = `-${scrollY}px`;
+    },
+    // Silktide also calls this when nothing was open.
+    onPreferencesClose: () => {
+      if (!pinned) return;
+      pinned = false;
+      document.body.style.top = "";
+      window.scrollTo({ top: scrollY, behavior: "instant" });
+    },
     text: {
       prompt: {
         accessibleLabel: "Cookie consent",
@@ -107,6 +137,21 @@ function start() {
       },
     },
   });
+  window.addEventListener("storage", (event) => {
+    if (event.key === null || event.key === ANALYTICS_KEY) reloadIfWithdrawn();
+  });
+  // A page restored from the back/forward cache still has its trackers running.
+  window.addEventListener("pageshow", (event) => {
+    if (event.persisted) reloadIfWithdrawn();
+  });
+  // Silktide pins the body while its settings window is open, which loses the scroll position.
+  window.addEventListener(
+    "scroll",
+    () => {
+      if (document.body.style.position !== "fixed") scrollY = window.scrollY;
+    },
+    { passive: true },
+  );
   window.dispatchEvent(new Event(CONSENT_READY_EVENT));
 }
 
