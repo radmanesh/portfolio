@@ -26,7 +26,7 @@ export function Headline() {
       </p>
       <div className="flex flex-wrap gap-3">
         <Button asChild>
-          <a href="/docs/Arman_Radmanesh_CV_2026_Nov.pdf">Resume (PDF)</a>
+          <a href="/docs/Arman_Radmanesh_CV.pdf">Resume (PDF)</a>
         </Button>
         <Button asChild variant="outline">
           <Link href="https://github.com/radmanesh">GitHub</Link>

@@ -140,6 +140,12 @@ const ABOUT = {
   ],
   certifications: [
     {
+      id: "3",
+      title: "AI Fluency: Framework and Foundations",
+      issuer: "Anthropic, Claude Academy",
+      issued: "Dec 2026",
+    },
+    {
       id: "1",
       title: "Agentic AI MOOC, Fall 2025 (Mastery Tier)",
       issuer: "UC Berkeley Center for Responsible, Decentralized Intelligence",

@@ -1,42 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
-import { OpenAI } from "@posthog/ai/openai";
-import { PostHog } from "posthog-node";
+import OpenAI from "openai";
 
-const posthog = new PostHog(process.env.POSTHOG_API_KEY!, {
-  host: process.env.POSTHOG_HOST,
-  flushAt: 1,
-  flushInterval: 0,
-  requestTimeout: 2000,
-  fetchRetryCount: 0,
-});
+import { MAX_HISTORY, MAX_MESSAGE_LENGTH } from "@/lib/emotion-limits";
 
-const openai = new OpenAI({
-  apiKey: process.env.OPENAI_API_KEY!,
-  posthog,
-});
+const EMOTIONS = ["neutral", "happy", "puzzled", "excited", "annoyed", "sad", "surprised", "angry", "bored", "calm", "fearful"];
+const GESTURES = ["none", "nod", "eyeroll", "shake", "tiltBack", "eyesWide", "leanIn", "tiltSide"];
 
-// The app has no conversation id, so one server process run is one session.
-const sessionId = crypto.randomUUID();
-
-export async function POST(request: NextRequest) {
-  console.log("🚀 Emotion API called at:", new Date().toISOString());
-
-  try {
-    const { message, conversationHistory = [] } = await request.json();
-    console.log("📥 Received message:", message);
-    console.log("📝 Conversation history length:", conversationHistory.length);
-    console.log("🔑 API Key present:", !!process.env.OPENAI_API_KEY);
-    console.log("🔑 API Key length:", process.env.OPENAI_API_KEY?.length || 0);
-
-    console.log("🤖 Calling OpenAI API...");
-
-    // Build conversation context - include last few messages for better context
-    const contextMessages = [];
-
-    // Add system prompt (expanded gestures + refined guidance)
-    contextMessages.push({
-      role: "system" as const,
-      content: `You are an EMOTION & GESTURE inference engine for a reactive avatar.
+const SYSTEM_PROMPT = `You are an EMOTION & GESTURE inference engine for a reactive avatar.
 Return ONLY a single compact JSON object (no backticks, no prose) with keys:
   emotion: one of ["neutral","happy","puzzled","excited","annoyed","sad","surprised","angry","bored","calm","fearful"]
   response: empathetic, context-aware reply (max 180 chars, no emojis)
@@ -63,58 +33,92 @@ Selection guidance:
 Emotion guidance:
   - excited vs surprised: excited implies positive arousal; surprised can be neutral/mixed.
   - puzzled vs annoyed: puzzled seeks understanding; annoyed shows mild negative frustration.
-  - angry reserved for stronger hostility – don't escalate from annoyed too easily.
+  - angry reserved for stronger hostility; don't escalate from annoyed too easily.
 
 Output format example:
-{"emotion":"excited","response":"That's fantastic progress—nice work!","confidence":0.88,"gesture":"nod"}
+{"emotion":"excited","response":"That's fantastic progress! Nice work!","confidence":0.88,"gesture":"nod"}
 
 STRICT RULES:
   - Output MUST be valid JSON (single object)
   - No trailing commas, no commentary, no markdown.
-  - confidence realistic (avoid 1.0 unless unequivocal).`
-    });
+  - confidence realistic (avoid 1.0 unless unequivocal).`;
 
-    // Add recent conversation history (last 10 messages for richer context)
-    const recentHistory = conversationHistory.slice(-10);
-    recentHistory.forEach((msg: { role: string; text: string }) => {
-      contextMessages.push({
-        role: msg.role === "agent" ? "assistant" : "user",
-        content: msg.text
-      });
-    });
+type HistoryItem = { role: "user" | "agent"; text: string };
 
-    // Add current message
-    contextMessages.push({
-      role: "user" as const,
-      content: message
-    });
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === "object" && value !== null;
 
-    // One request is one turn, so it gets its own trace id
-    const completion = await openai.chat.completions.create({
+const isHistoryItem = (value: unknown): value is HistoryItem =>
+  isRecord(value) &&
+  (value.role === "user" || value.role === "agent") &&
+  typeof value.text === "string";
+
+/** Returns the checked input, or null when the request is not usable. */
+function parseInput(body: unknown) {
+  if (!isRecord(body)) return null;
+  const { message, conversationHistory = [] } = body;
+  if (typeof message !== "string" || !message.trim() || message.length > MAX_MESSAGE_LENGTH) {
+    return null;
+  }
+  if (!Array.isArray(conversationHistory)) return null;
+  const history: unknown[] = conversationHistory.slice(-MAX_HISTORY);
+  if (!history.every(isHistoryItem)) return null;
+  return { message, history };
+}
+
+/** Returns the model's reply, or null when it does not have the agreed shape. */
+function parseReply(content: string | null | undefined) {
+  try {
+    const reply: unknown = JSON.parse(content ?? "");
+    if (!isRecord(reply) || typeof reply.response !== "string") return null;
+    if (!EMOTIONS.includes(String(reply.emotion))) return null;
+    return {
+      emotion: reply.emotion,
+      response: reply.response,
+      confidence: Number(reply.confidence) || 0.6,
+      gesture: GESTURES.includes(String(reply.gesture)) ? reply.gesture : "none",
+    };
+  } catch {
+    return null;
+  }
+}
+
+// Visitors' messages and the model's replies must never be logged here.
+export async function POST(request: NextRequest) {
+  const input = parseInput(await request.json().catch(() => null));
+  if (!input) {
+    return NextResponse.json({ error: "Invalid message" }, { status: 400 });
+  }
+
+  // Created per request, so the site still builds without a key.
+  const apiKey = process.env.OPENAI_API_KEY;
+  if (!apiKey) {
+    console.error("Emotion API: OPENAI_API_KEY is not set");
+    return NextResponse.json({ error: "AI analysis is not available" }, { status: 503 });
+  }
+
+  try {
+    const completion = await new OpenAI({ apiKey }).chat.completions.create({
       model: "gpt-4o",
-      messages: contextMessages,
+      messages: [
+        { role: "system", content: SYSTEM_PROMPT },
+        ...input.history.map(({ role, text }) => ({
+          role: role === "agent" ? ("assistant" as const) : ("user" as const),
+          content: text.slice(0, MAX_MESSAGE_LENGTH),
+        })),
+        { role: "user", content: input.message },
+      ],
       max_tokens: 180,
       temperature: 0.35,
-      posthogTraceId: crypto.randomUUID(),
-      posthogProperties: { $ai_session_id: sessionId },
+      response_format: { type: "json_object" },
     });
-    await posthog.flush().catch(() => {});
 
-    const result = completion.choices[0]?.message?.content;
-    console.log("✅ OpenAI response:", result);
-
-    if (!result) {
-      throw new Error("No response from OpenAI");
-    }
-
-    const parsed = JSON.parse(result);
-    console.log("📤 Sending parsed response:", parsed);
-    return NextResponse.json(parsed);
+    const reply = parseReply(completion.choices[0]?.message?.content);
+    if (reply) return NextResponse.json(reply);
+    console.error("Emotion API: the model's reply was not usable");
   } catch (error) {
-    console.error("❌ OpenAI API error:", error);
-    return NextResponse.json(
-      { error: "Failed to analyze emotion" },
-      { status: 500 }
-    );
+    const status = error instanceof OpenAI.APIError ? error.status : undefined;
+    console.error("Emotion API: request failed", error instanceof Error ? error.name : "unknown", status ?? "");
   }
+  return NextResponse.json({ error: "Failed to analyze emotion" }, { status: 500 });
 }

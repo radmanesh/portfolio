@@ -19,9 +19,31 @@
 ```sh
 git clone https://github.com/radmanesh/portfolio
 cd portfolio
-bun install
-bun run content:build && bun run dev
+npm install
+npm run content:build && npm run dev
 ```
+
+Set `OPENAI_API_KEY` in `.env.local` to use AI analysis in the Emotion-Reactive Avatar. Without it, the
+demo falls back to its built-in rules.
+
+## Testing
+
+The browser tests run against a production build and need no API keys:
+
+```sh
+npx playwright install chromium
+npm run build
+npm run test:e2e
+```
+
+Pull requests also run a security scan: [CodeQL](https://codeql.github.com/) checks the code, and a
+dependency review fails if the change adds a package with a serious known vulnerability.
+
+## Analytics and cookies
+
+Visits are counted with [Vercel Web Analytics](https://vercel.com/docs/analytics), which sets no cookies.
+[Cookiebot](https://www.cookiebot.com/) shows the consent banner in production builds. Its automatic
+blocking is off, so any script you add that sets non-essential cookies must wait for consent itself.
 
 ## How to use
 

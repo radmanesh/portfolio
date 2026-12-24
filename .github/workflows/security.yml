@@ -1,0 +1,71 @@
+name: Security
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  schedule:
+    # Weekly, so newly published rules also reach code that has not changed.
+    - cron: "23 5 * * 1"
+
+permissions:
+  contents: read
+
+jobs:
+  codeql:
+    name: CodeQL (${{ matrix.language }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      security-events: write
+    strategy:
+      fail-fast: false
+      matrix:
+        language: [javascript-typescript, actions]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: github/codeql-action/init@v4
+        with:
+          languages: ${{ matrix.language }}
+          build-mode: none
+          queries: security-extended
+      - uses: github/codeql-action/analyze@v4
+        with:
+          category: /language:${{ matrix.language }}
+
+  dependencies:
+    name: New dependencies
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          # The merge commit and its first parent, the target branch.
+          fetch-depth: 2
+      - name: Fail on serious known vulnerabilities that this change adds
+        run: |
+          advisories() {
+            # npm audit exits with 1 when it finds anything, so check its report instead.
+            (cd "$1" && npm audit --package-lock-only --json || true) |
+              jq -er 'if .vulnerabilities then "ok", (.vulnerabilities[].via[] | objects
+                | select(.severity == "high" or .severity == "critical") | "\(.name) \(.url)")
+                else error("npm audit failed") end' | sort -u
+          }
+          mkdir "$RUNNER_TEMP/base"
+          git show HEAD^1:package.json > "$RUNNER_TEMP/base/package.json"
+          git show HEAD^1:package-lock.json > "$RUNNER_TEMP/base/package-lock.json"
+          advisories "$RUNNER_TEMP/base" > "$RUNNER_TEMP/before.txt"
+          advisories . > "$RUNNER_TEMP/after.txt"
+          echo "Already on the target branch:"
+          cat "$RUNNER_TEMP/before.txt"
+          new=$(comm -13 "$RUNNER_TEMP/before.txt" "$RUNNER_TEMP/after.txt")
+          if [ -n "$new" ]; then
+            echo "::error::This change adds serious known vulnerabilities"
+            echo "$new"
+            exit 1
+          fi
