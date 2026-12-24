@@ -292,3 +292,16 @@
   svg.emotion-fearful.gesture-shake .avatar-head-anim { animation-name: avatar-shake-soft; animation-duration: 680ms; }
   svg.emotion-fearful.gesture-tiltBack .avatar-head-anim { animation: avatar-tiltback-sway 900ms ease-in-out; }
 }
+
+/* Silktide consent banner: follow the site's theme, and use the footer link instead of its icon. */
+html #stcm-wrapper {
+  --fontFamily: var(--font-sans), sans-serif;
+  --primaryColor: hsl(var(--highlight));
+  --backgroundColor: hsl(var(--background));
+  --textColor: hsl(var(--foreground));
+  --iconColor: hsl(var(--background));
+  --iconBackgroundColor: hsl(var(--highlight));
+}
+html #stcm-wrapper #stcm-icon {
+  display: none !important;
+}

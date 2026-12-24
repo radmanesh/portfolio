@@ -1,4 +1,6 @@
-import { expect, test } from "./fixtures";
+import type { Page } from "@playwright/test";
+
+import { CLARITY_SCRIPT, GA_SCRIPT, expect, test } from "./fixtures";
 
 test.describe("mobile menu", () => {
   test.use({ viewport: { width: 390, height: 800 } });
@@ -7,7 +9,7 @@ test.describe("mobile menu", () => {
     await page.goto("/blog");
     await page.waitForLoadState("networkidle");
     const trigger = page.getByRole("button", { name: "Open menu" });
-    const menu = page.getByRole("dialog");
+    const menu = page.getByRole("dialog", { name: "Menu" });
 
     await trigger.focus();
     await page.keyboard.press("Enter");
@@ -21,32 +23,6 @@ test.describe("mobile menu", () => {
     await menu.getByRole("link", { name: "Projects" }).press("Enter");
     await expect(page).toHaveURL("/projects");
     await expect(menu).toBeHidden();
-  });
-});
-
-test("sets no cookies and contacts no unexpected service", async ({ page, context }) => {
-  const hosts = new Set<string>();
-  page.on("request", (request) => hosts.add(new URL(request.url()).host));
-  for (const path of ["/", "/about", "/projects", "/blog/wwf-solver"]) {
-    await page.goto(path);
-    await page.waitForLoadState("networkidle");
-  }
-  expect(await context.cookies()).toEqual([]);
-  expect([...hosts].sort()).toEqual(["consent.cookiebot.com", "localhost:3111"]);
-});
-
-test.describe("cookie settings", () => {
-  test("reopens the consent banner", async ({ page }) => {
-    await page.goto("/");
-    await page.getByRole("button", { name: "Cookie settings" }).click();
-    await expect(page.locator("html")).toHaveAttribute("data-banner-opened", "true");
-  });
-
-  test("is hidden when Cookiebot is blocked", async ({ page }) => {
-    await page.route("https://consent.cookiebot.com/uc.js", (route) => route.abort());
-    await page.goto("/");
-    await page.waitForLoadState("networkidle");
-    await expect(page.getByRole("button", { name: "Cookie settings" })).toHaveCount(0);
   });
 });
 
@@ -69,4 +45,108 @@ test.describe("resume", () => {
       expect(response.headers()["location"]).toBe(resume);
     });
   }
+});
+
+test.describe("consent", () => {
+  const trackers = [GA_SCRIPT, CLARITY_SCRIPT];
+  const paths = ["/", "/about", "/projects", "/blog/wwf-solver"];
+
+  /** Every host the page contacts, apart from the site itself. */
+  function outsideRequests(page: Page) {
+    const urls: string[] = [];
+    page.on("request", (request) => {
+      if (new URL(request.url()).host !== "localhost:3111") urls.push(request.url());
+    });
+    return urls;
+  }
+  const banner = (page: Page) => page.getByRole("dialog", { name: "Cookie consent" });
+  const consentCommands = (page: Page) =>
+    page.evaluate(() =>
+      (window.dataLayer ?? [])
+        .map((entry) => Array.from(entry as ArrayLike<unknown>))
+        .filter((entry) => entry[0] === "consent")
+        .map((entry) => [entry[1], (entry[2] as { analytics_storage?: string }).analytics_storage]),
+    );
+
+  test("nothing is loaded or stored before a choice", async ({ page, context }) => {
+    const urls = outsideRequests(page);
+    for (const path of paths) {
+      await page.goto(path);
+      await page.waitForLoadState("networkidle");
+      await expect(banner(page)).toBeVisible();
+    }
+    expect(urls).toEqual([]);
+    expect(await context.cookies()).toEqual([]);
+    expect(await consentCommands(page)).toEqual([["default", "denied"]]);
+  });
+
+  test("accepting loads both trackers, and the choice is remembered", async ({ page }) => {
+    const urls = outsideRequests(page);
+    await page.goto("/");
+    await banner(page).getByRole("button", { name: "Accept analytics" }).click();
+    await expect(banner(page)).toBeHidden();
+    await expect.poll(() => [...urls].sort()).toEqual([...trackers].sort());
+    expect(await consentCommands(page)).toEqual([["default", "denied"], ["update", "granted"]]);
+    // The update has to be queued before GA4 is configured, or its first hit counts as refused.
+    const order = await page.evaluate(() => (window.dataLayer ?? []).map((entry) => (entry as ArrayLike<unknown>)[0]));
+    expect(order.indexOf("config")).toBeGreaterThan(order.lastIndexOf("consent"));
+
+    urls.length = 0;
+    await page.goto("/about");
+    await expect.poll(() => [...urls].sort()).toEqual([...trackers].sort());
+    await expect(banner(page)).toBeHidden();
+    const order2 = await page.evaluate(() => (window.dataLayer ?? []).map((entry) => (entry as ArrayLike<unknown>)[0]));
+    expect(order2.indexOf("config")).toBeGreaterThan(order2.lastIndexOf("consent"));
+  });
+
+  test("rejecting loads nothing, and the choice is remembered", async ({ page, context }) => {
+    const urls = outsideRequests(page);
+    await page.goto("/");
+    await banner(page).getByRole("button", { name: "Reject analytics" }).click();
+    await expect(banner(page)).toBeHidden();
+    for (const path of paths) {
+      await page.goto(path);
+      await page.waitForLoadState("networkidle");
+      await expect(banner(page)).toBeHidden();
+    }
+    expect(urls).toEqual([]);
+    expect(await context.cookies()).toEqual([]);
+  });
+
+  test("consent can be withdrawn from the footer", async ({ page, context }) => {
+    await page.goto("/");
+    await banner(page).getByRole("button", { name: "Accept analytics" }).click();
+    // Stand-ins for the cookies the real trackers would have set by now.
+    await page.evaluate(() => {
+      for (const name of ["_ga", "_ga_TEST000000", "_clck", "_clsk"]) document.cookie = `${name}=1; path=/`;
+      document.cookie = "unrelated=1; path=/";
+    });
+
+    await page.getByRole("button", { name: "Cookie settings" }).click();
+    const settings = page.getByRole("dialog", { name: "Cookie settings" });
+    await settings.getByRole("group", { name: "Analytics" }).locator("label").click();
+    const reloaded = page.waitForEvent("load");
+    await settings.getByRole("button", { name: /save/i }).click();
+    await reloaded;
+
+    const urls = outsideRequests(page);
+    await page.reload();
+    await page.waitForLoadState("networkidle");
+    expect(urls).toEqual([]);
+    expect((await context.cookies()).map((cookie) => cookie.name)).toEqual(["unrelated"]);
+    await expect(banner(page)).toBeHidden();
+  });
+
+  test("the settings window works with the keyboard", async ({ page }) => {
+    await page.goto("/");
+    await banner(page).getByRole("button", { name: "Reject analytics" }).click();
+    const link = page.getByRole("button", { name: "Cookie settings" });
+    await link.focus();
+    await page.keyboard.press("Enter");
+    const settings = page.getByRole("dialog", { name: "Cookie settings" });
+    await expect(settings).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(settings).toBeHidden();
+    await expect(link).toBeFocused();
+  });
 });

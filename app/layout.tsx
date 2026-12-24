@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
-import Script from "next/script";
 import { Figtree, Karla, DM_Mono } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
 
 import "./globals.css";
 import { Header } from "@/components/layout/header";
 import { Footer } from "@/components/layout/footer";
+import { ConsentManager } from "@/components/shared/consent-manager";
 import { ThemeProvider } from "@/components/shared/theme-provider";
 import { MaxWidthWrapper } from "@/components/layout/max-width-wrapper";
 import { SITE_URL } from "@/lib/site";
@@ -86,16 +86,6 @@ export default function RootLayout({
         className={`${fontSans.variable} ${fontDisplay.variable} ${fontMono.variable} ${fontLogo.variable}
           font-sans bg-zinc-50 selection:bg-zinc-200 dark:bg-zinc-900 dark:selection:bg-zinc-700 scroll-smooth antialiased min-h-dvh flex flex-col`}
       >
-        {/* No data-blockingmode="auto": it can block this site's own bundled code.
-            Any script that sets non-essential cookies must wait for consent itself. */}
-        {process.env.NODE_ENV === "production" && (
-          <Script
-            id="Cookiebot"
-            src="https://consent.cookiebot.com/uc.js"
-            data-cbid="f8b674bf-5bc2-47fe-a487-127798ffaa2f"
-            strategy="beforeInteractive"
-          />
-        )}
         <ThemeProvider
           enableSystem
           attribute="class"
@@ -108,6 +98,7 @@ export default function RootLayout({
           </main>
           <Footer />
         </ThemeProvider>
+        <ConsentManager />
         <Analytics />
       </body>
     </html>

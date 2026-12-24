@@ -33,7 +33,10 @@ for (const colorScheme of ["light", "dark"] as const) {
           await page.waitForLoadState("networkidle");
 
           const layout = await page.evaluate(() => ({
-            levels: [...document.querySelectorAll("h1, h2, h3, h4")].map((h) => Number(h.tagName[1])),
+            // A dialog, such as the cookie settings, has an outline of its own.
+            levels: [...document.querySelectorAll("h1, h2, h3, h4")]
+              .filter((h) => !h.closest("[role=dialog]"))
+              .map((h) => Number(h.tagName[1])),
             overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
             imagesWithoutAlt: [...document.images].filter((image) => !image.hasAttribute("alt")).length,
           }));
