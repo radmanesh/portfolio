@@ -6,9 +6,9 @@ import { CLARITY_ID, CONSENT_READY_EVENT, GA_ID, HAS_TRACKERS } from "@/lib/cons
 
 const TRACKING_COOKIE = /^(_ga|_ga_.+|_gid|_clck|_clsk)$/;
 
-const services = [GA_ID && "Google Analytics", CLARITY_ID && "Microsoft Clarity"].filter(Boolean).join(" and ");
-const clarityNote = CLARITY_ID ? " Clarity also records clicks and scrolling." : "";
-const description = `<p>With your consent, this site uses ${services} to see how visitors use it.${clarityNote} Nothing is loaded unless you accept.</p>`;
+// The wording and colours follow the banner as customised on silktide.com.
+const clarityNote = CLARITY_ID ? " Microsoft Clarity also records clicks and scrolling." : "";
+const description = `<p>We use cookies on our site to enhance your user experience and analyze our traffic.${clarityNote}</p>`;
 
 const ANALYTICS_KEY = "stcm.consent.analytics";
 
@@ -90,13 +90,14 @@ function start() {
       {
         id: "essential",
         label: "Essential",
-        description: "<p>Remembers your light or dark theme and this choice. Sets no cookies.</p>",
+        description:
+          "<p>These cookies are necessary for the website to function properly and cannot be switched off. They help with things like setting your privacy preferences.</p>",
         required: true,
       },
       {
         id: "analytics",
         label: "Analytics",
-        description,
+        description: `<p>These cookies help us improve the site by tracking which pages are most popular and how visitors move around the site.${clarityNote}</p>`,
         defaultValue: false,
         gtag: "analytics_storage",
         // Removing consent reloads the page, which is what unloads these again.
@@ -124,16 +125,19 @@ function start() {
       prompt: {
         accessibleLabel: "Cookie consent",
         description,
-        acceptAllButtonText: "Accept",
-        acceptAllButtonAccessibleLabel: "Accept analytics",
-        rejectNonEssentialButtonText: "Reject",
-        rejectNonEssentialButtonAccessibleLabel: "Reject analytics",
+        acceptAllButtonText: "Accept all",
+        acceptAllButtonAccessibleLabel: "Accept all cookies",
+        rejectNonEssentialButtonText: "Reject non-essential",
+        rejectNonEssentialButtonAccessibleLabel: "Reject all non-essential cookies",
         preferencesButtonText: "Preferences",
-        preferencesButtonAccessibleLabel: "Cookie preferences",
+        preferencesButtonAccessibleLabel: "Toggle preferences",
       },
       preferences: {
-        title: "Cookie settings",
-        description: "<p>You can change this at any time from the link at the bottom of each page.</p>",
+        title: "Customize your cookie preferences",
+        description:
+          "<p>We respect your right to privacy. You can choose not to allow some types of cookies. Your cookie preferences will apply across our website.</p>",
+        saveButtonText: "Save and close",
+        saveButtonAccessibleLabel: "Save your cookie preferences",
       },
     },
   });

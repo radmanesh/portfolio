@@ -76,6 +76,21 @@ test.describe("consent", () => {
     return names();
   }
 
+  test("the banner uses the chosen colours and wording in both themes", async ({ page }) => {
+    for (const colorScheme of ["light", "dark"] as const) {
+      await page.emulateMedia({ colorScheme });
+      await page.goto("/");
+      await expect(banner(page)).toContainText("We use cookies on our site to enhance your user experience");
+      await expect(banner(page)).toContainText("Microsoft Clarity also records clicks and scrolling.");
+      await expect(banner(page)).toHaveCSS("background-color", "rgb(7, 2, 25)");
+      await expect(banner(page)).toHaveCSS("color", "rgb(229, 246, 250)");
+      const accept = banner(page).getByRole("button", { name: "Accept all cookies" });
+      await expect(accept).toHaveText("Accept all");
+      await expect(accept).toHaveCSS("background-color", "rgb(175, 227, 255)");
+      await expect(banner(page).getByRole("button", { name: "Reject all non-essential cookies" })).toHaveText("Reject non-essential");
+    }
+  });
+
   test("nothing is loaded or stored before a choice", async ({ page, context }) => {
     const urls = outsideRequests(page);
     for (const path of paths) {
@@ -91,7 +106,7 @@ test.describe("consent", () => {
   test("accepting loads both trackers, and the choice is remembered", async ({ page }) => {
     const urls = outsideRequests(page);
     await page.goto("/");
-    await banner(page).getByRole("button", { name: "Accept analytics" }).click();
+    await banner(page).getByRole("button", { name: "Accept all cookies" }).click();
     await expect(banner(page)).toBeHidden();
     await expect.poll(() => [...urls].sort()).toEqual([...trackers].sort());
     expect(await consentCommands(page)).toEqual([["default", "denied"], ["update", "granted"]]);
@@ -110,7 +125,7 @@ test.describe("consent", () => {
   test("rejecting loads nothing, and the choice is remembered", async ({ page, context }) => {
     const urls = outsideRequests(page);
     await page.goto("/");
-    await banner(page).getByRole("button", { name: "Reject analytics" }).click();
+    await banner(page).getByRole("button", { name: "Reject all non-essential cookies" }).click();
     await expect(banner(page)).toBeHidden();
     for (const path of paths) {
       await page.goto(path);
@@ -123,7 +138,7 @@ test.describe("consent", () => {
 
   test("consent can be withdrawn from the footer", async ({ page, context }) => {
     await page.goto("/");
-    await banner(page).getByRole("button", { name: "Accept analytics" }).click();
+    await banner(page).getByRole("button", { name: "Accept all cookies" }).click();
     // Stand-ins for the cookies the real trackers would have set by now.
     await page.evaluate(() => {
       for (const name of ["_ga", "_ga_TEST000000", "_clck", "_clsk"]) document.cookie = `${name}=1; path=/`;
@@ -131,7 +146,7 @@ test.describe("consent", () => {
     });
 
     await page.getByRole("button", { name: "Cookie settings" }).click();
-    const settings = page.getByRole("dialog", { name: "Cookie settings" });
+    const settings = page.getByRole("dialog", { name: "Customize your cookie preferences" });
     await settings.getByRole("group", { name: "Analytics" }).locator("label").click();
     const reloaded = page.waitForEvent("load");
     await settings.getByRole("button", { name: /save/i }).click();
@@ -147,11 +162,11 @@ test.describe("consent", () => {
 
   test("the settings window works with the keyboard", async ({ page }) => {
     await page.goto("/");
-    await banner(page).getByRole("button", { name: "Reject analytics" }).click();
+    await banner(page).getByRole("button", { name: "Reject all non-essential cookies" }).click();
     const link = page.getByRole("button", { name: "Cookie settings" });
     await link.focus();
     await page.keyboard.press("Enter");
-    const settings = page.getByRole("dialog", { name: "Cookie settings" });
+    const settings = page.getByRole("dialog", { name: "Customize your cookie preferences" });
     await expect(settings).toBeVisible();
     await page.keyboard.press("Escape");
     await expect(settings).toBeHidden();
@@ -170,14 +185,14 @@ test.describe("consent", () => {
 
   test("withdrawing consent in one tab unloads the trackers in another", async ({ page, context }) => {
     await page.goto("/");
-    await banner(page).getByRole("button", { name: "Accept analytics" }).click();
+    await banner(page).getByRole("button", { name: "Accept all cookies" }).click();
     const other = await context.newPage();
     await other.goto("/about");
     await expect.poll(() => other.evaluate(() => (window.dataLayer ?? []).length)).toBeGreaterThan(2);
 
     const reloaded = other.waitForEvent("load");
     await page.getByRole("button", { name: "Cookie settings" }).click();
-    const settings = page.getByRole("dialog", { name: "Cookie settings" });
+    const settings = page.getByRole("dialog", { name: "Customize your cookie preferences" });
     await settings.getByRole("group", { name: "Analytics" }).locator("label").click();
     await settings.getByRole("button", { name: /save/i }).click();
     await reloaded;
@@ -190,14 +205,14 @@ test.describe("consent", () => {
 
   test("the settings window keeps the scroll position", async ({ page }) => {
     await page.goto("/blog/wwf-solver");
-    await banner(page).getByRole("button", { name: "Reject analytics" }).click();
+    await banner(page).getByRole("button", { name: "Reject all non-essential cookies" }).click();
     const link = page.getByRole("button", { name: "Cookie settings" });
     await link.scrollIntoViewIfNeeded();
     const before = await page.evaluate(() => window.scrollY);
     expect(before).toBeGreaterThan(500);
 
     await link.click();
-    const settings = page.getByRole("dialog", { name: "Cookie settings" });
+    const settings = page.getByRole("dialog", { name: "Customize your cookie preferences" });
     await expect(settings).toBeVisible();
     expect(await page.evaluate(() => document.body.getBoundingClientRect().top)).toBeCloseTo(-before, 0);
     // Safari does not focus a clicked button, so nothing scrolls the link back into view there.
