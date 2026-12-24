@@ -53,7 +53,8 @@ NEXT_PUBLIC_CLARITY_PROJECT_ID=xxxxxxxxxx
 
 With neither set, the site has no banner, because there is nothing to ask about. The banner is
 [Silktide Consent Manager](https://github.com/silktide/consent-manager), copied into
-`public/vendor/silktide/`. It loads only what `components/shared/consent-manager.tsx` lists, so any other
+`public/vendor/silktide/`. Its colours and wording were chosen on silktide.com and are set in
+`app/globals.css` and `components/shared/consent-manager.tsx`. It loads only what `components/shared/consent-manager.tsx` lists, so any other
 script that sets non-essential cookies has to be added there.
 
 ## How to use

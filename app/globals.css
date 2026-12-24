@@ -293,14 +293,13 @@
   svg.emotion-fearful.gesture-tiltBack .avatar-head-anim { animation: avatar-tiltback-sway 900ms ease-in-out; }
 }
 
-/* Silktide consent banner: follow the site's theme, and use the footer link instead of its icon. */
+/* Silktide consent banner: the colours chosen on silktide.com, and the footer link instead of its icon. */
 html #stcm-wrapper {
-  --fontFamily: var(--font-sans), sans-serif;
-  --primaryColor: hsl(var(--highlight));
-  --backgroundColor: hsl(var(--background));
-  --textColor: hsl(var(--foreground));
-  --iconColor: hsl(var(--background));
-  --iconBackgroundColor: hsl(var(--highlight));
+  --boxShadow: -5px 5px 10px 0px #00000012, 0px 0px 50px 0px #0000001a;
+  --fontFamily: Helvetica Neue, Segoe UI, Arial, sans-serif;
+  --primaryColor: #afe3ff;
+  --backgroundColor: #070219;
+  --textColor: #e5f6fa;
 }
 html #stcm-wrapper #stcm-icon {
   display: none !important;
