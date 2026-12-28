@@ -95,7 +95,7 @@ const PROJECTS: Project[] = [
     group: "Research",
     featured: false,
     title: "Corporate Water Use",
-    period: "2026",
+    period: "Nov to Dec 2026",
     logo: <Droplets className="project-logo" />,
     question: "How much water do technology and oil and gas companies say they use?",
     description:

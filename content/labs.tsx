@@ -1,4 +1,4 @@
-import { Grid3X3, Smile, Grid2X2, SpellCheck } from "lucide-react";
+import { Grid3X3, Smile, Grid2X2, SpellCheck, WholeWord } from "lucide-react";
 import type { Experiment } from "portfolioManager";
 
 const LABS = [
@@ -32,6 +32,16 @@ const LABS = [
   },
   {
     id: "4",
+    slug: "wordle-helper",
+    title: "Wordle Helper",
+    logo: <WholeWord className="project-logo" />,
+    url: "https://wordle.armanradmanesh.com",
+    githubUrl: "https://github.com/radmanesh/WordHelper",
+    description:
+      "Narrows down Wordle answers from your green, yellow, and gray letters, or finds words from any letters with wildcards and regex.",
+  },
+  {
+    id: "5",
     slug: "conways-game-of-life",
     title: "Conway's Game of Life",
     logo: <Grid2X2 className="project-logo" />,
