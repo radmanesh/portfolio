@@ -29,4 +29,6 @@ export const Post = defineDocumentType(() => ({
 export default makeSource({
   contentDirPath: "posts",
   documentTypes: [Post],
+  // tsconfig.json has no baseUrl (deprecated in TypeScript 6); the paths alias works without it.
+  disableImportAliasWarning: true,
 });
